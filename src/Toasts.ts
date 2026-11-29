@@ -1068,6 +1068,11 @@ export class Toasts {
      * `'close'`/`'remove'` [lifecycle events](docs/guide/lifecycle.md#lifecycle-events) - every
      * internal call site (click, timeout, eviction, `promise()`) passes its own real reason;
      * `'programmatic'` is only the default for a direct call that doesn't specify one.
+     *
+     * If focus is currently inside this toast (its row, an action button, the details toggle,
+     * ...), it's redirected to the next toast in the same stack (or the previous one, if this
+     * was the last) before the exit animation starts, instead of silently falling out to
+     * `<body>` once the element is removed - see #42. A no-op when focus is elsewhere.
      */
     removeToast(id: string, reason: ToastCloseReason = 'programmatic'): void {
         const toastContainer = document.getElementById(id);
@@ -1115,6 +1120,7 @@ export class Toasts {
         }
 
         const parent = toastContainer.parentElement;
+        this._redirectFocusFromDismissedToast(toastContainer, parent);
 
         const onClose = this._onCloseCallbacks.get(toastContainer);
         this._onCloseCallbacks.delete(toastContainer);
@@ -2267,6 +2273,35 @@ export class Toasts {
             toastRow.removeAttribute('role');
             toastRow.removeAttribute('aria-label');
         }
+    }
+
+    // Removing a focused element from the DOM silently drops focus to <body> -
+    // disorienting for a keyboard/screen-reader user who just dismissed the
+    // toast themselves (Escape, Enter/Space on the row, or the close button)
+    // and would otherwise lose their place in the page entirely (see #42).
+    // Only fires when focus is actually inside the departing toast - a
+    // 'timeout'/'evicted'/programmatic removal elsewhere on the page must
+    // never steal focus from whatever the user is doing. Prefers the next
+    // toast in the same stack so tabbing/Escape-ing through a burst of
+    // toasts keeps moving in one direction; falls back to the previous one
+    // (e.g. dismissing the last toast in the stack) - and does nothing
+    // (matching the DOM's own default of falling back to <body>) if this
+    // was the only toast in its snackbar.
+    private _redirectFocusFromDismissedToast(toastContainer: HTMLElement, parent: HTMLElement | null): void {
+        if (!parent) return;
+        if (!(document.activeElement instanceof Node) || !toastContainer.contains(document.activeElement)) return;
+
+        const siblings = Array.from(parent.children);
+        const index = siblings.indexOf(toastContainer);
+        const isCandidate = (el: Element): el is HTMLElement => el instanceof HTMLElement && el !== toastContainer && !el.classList.contains('bt-hiding');
+        const next = siblings.slice(index + 1).find(isCandidate);
+        const prev = siblings.slice(0, index).reverse().find(isCandidate);
+        const target = next ?? prev;
+        // The row itself (tabindex="0" on a closable toast) is the primary
+        // dismiss control, so it's preferred over an action/details button
+        // when both are present - same priority a Tab from outside the
+        // toast would land on first.
+        target?.querySelector<HTMLElement>('.bt-toast-row[tabindex], button:not([disabled]), a[href]')?.focus();
     }
 
     private _warnUnimplemented(kind: string, value: string, fallback: string): void {

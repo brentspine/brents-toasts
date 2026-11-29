@@ -150,6 +150,9 @@ cases, and worked examples before implementing anything non-trivial with it.
   Enter/Space (focused row) or Escape (focus anywhere inside the toast), not just click.
   `dismissOnClick: false` narrows just the click path - the row body stops dismissing on click,
   while the close icon (now permanently visible) and keyboard dismissal keep working.
+  Dismissing a focused toast redirects focus to the next toast in its stack (or the previous
+  one, if it was last) instead of dropping it to `<body>` - see
+  [Config](guide/config.md#severity-and-accessibility).
   `configure({ injectStyles: false })`, set before the first toast is shown anywhere on the
   page, skips injecting the toast card's bundled look (`.bt-toast`/etc.) for a design system
   styling it from scratch; `injectLayoutStyles: false` independently skips the bundled
