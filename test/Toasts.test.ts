@@ -347,6 +347,70 @@ describe('dismissal (click/keyboard)', () => {
     });
 });
 
+describe('focus redirected off a dismissed toast (#42)', () => {
+    afterEach(cleanup);
+
+    it('moves focus to the next toast\'s row when the focused toast is dismissed via Escape', () => {
+        const t = new Toasts();
+        const id = t.showToast('first', { closable: true, duration: 0 });
+        const nextId = t.showToast('second', { closable: true, duration: 0 });
+        const row = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        row.focus();
+        expect(document.activeElement).toBe(row);
+
+        row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+        const nextRow = document.getElementById(nextId)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        expect(document.activeElement).toBe(nextRow);
+    });
+
+    it('falls back to the previous toast\'s row when dismissing the last toast in the stack', () => {
+        const t = new Toasts();
+        const firstId = t.showToast('first', { closable: true, duration: 0 });
+        const lastId = t.showToast('last', { closable: true, duration: 0 });
+        const lastRow = document.getElementById(lastId)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        lastRow.focus();
+
+        t.removeToast(lastId, 'user');
+
+        const firstRow = document.getElementById(firstId)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        expect(document.activeElement).toBe(firstRow);
+    });
+
+    it('lands on an action button when the adjacent toast has no closable row', () => {
+        const t = new Toasts();
+        const id = t.showToast('first', { closable: true, duration: 0 });
+        const nextId = t.showToast('second', { closable: false, duration: 0, buttons: [{ label: 'Undo', onClick: () => {} }] });
+        const row = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        row.focus();
+
+        t.removeToast(id, 'user');
+
+        const actionButton = document.getElementById(nextId)!.querySelector<HTMLElement>('.bt-toast-actions button')!;
+        expect(document.activeElement).toBe(actionButton);
+    });
+
+    it('does not steal focus from the page when the dismissed toast is not the one focused', () => {
+        const t = new Toasts();
+        const id = t.showToast('x', { closable: true, duration: 0 });
+        const outside = document.createElement('button');
+        document.body.appendChild(outside);
+        outside.focus();
+        expect(document.activeElement).toBe(outside);
+
+        t.removeToast(id, 'user');
+        expect(document.activeElement).toBe(outside);
+    });
+
+    it('does nothing special when the sole toast in its stack is dismissed while focused', () => {
+        const t = new Toasts();
+        const id = t.showToast('x', { closable: true, duration: 0 });
+        const row = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        row.focus();
+        expect(() => t.removeToast(id, 'user')).not.toThrow();
+    });
+});
+
 describe('timer lifecycle', () => {
     afterEach(() => {
         vi.useRealTimers();

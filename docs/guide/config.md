@@ -82,6 +82,14 @@ A `closable` toast's row (see `ToastOptions.closable`) is focusable with
 dismissible with Enter/Space while the row itself is focused or Escape from
 anywhere inside the toast - not just mouse-clickable.
 
+Dismissing a toast that currently holds focus (via any of the paths above)
+never leaves focus to fall out to `<body>`: it's redirected to the next
+toast in the same stack, or the previous one if the dismissed toast was
+last. A dismissal that isn't triggered from inside the focused toast itself -
+a `duration` timeout, `maxToasts` eviction, another `removeToast`/
+`removeAllToasts` call elsewhere on the page - never touches focus, whether
+or not it happens to be on some other toast.
+
 `dismissOnClick` (default `true`) narrows just the mouse-click path: set it
 `false` to stop a click on the row body from dismissing, e.g. because the
 toast's content is otherwise interactive and stray clicks kept closing it by
