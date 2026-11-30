@@ -167,6 +167,23 @@ current step independently. A step's `onClick` throwing, or its returned
 promise rejecting, logs a console warning and leaves the button on its
 current step. Builder equivalent: `.withStepButton(steps, className?)`.
 
+## Initially-disabled buttons
+
+Pass `disabled: true` on a `ToastButton` to render it in a disabled state from the start:
+
+```ts
+toasts.showToast('File ready.', {
+  buttons: [
+    { label: 'Download', onClick: download, disabled: true },
+    toasts.closeButton(),
+  ],
+});
+```
+
+Re-enable it later by passing a fresh `buttons` array to `updateToast(id, { buttons })`. The
+disabled state only applies at render time; `stepButton()`/`confirmButton()` manage their own
+in-flight disabled states independently of this field.
+
 ## Pairing with pre-translated action words
 
 `ToastQuickActions` (see [Localization](localization.md)) supplies

@@ -2190,6 +2190,58 @@ describe('clearBySource', () => {
     });
 });
 
+describe('getVisibleToastIds', () => {
+    afterEach(cleanup);
+
+    it('returns ids of all visible toasts across all snackbars', () => {
+        const t = new Toasts();
+        const id1 = t.showToast('a', { duration: 0, position: ToastPosition.BOTTOM_CENTER });
+        const id2 = t.showToast('b', { duration: 0, position: ToastPosition.TOP_RIGHT });
+        const ids = t.getVisibleToastIds();
+        expect(ids).toContain(id1);
+        expect(ids).toContain(id2);
+    });
+
+    it('filters by position when given', () => {
+        const t = new Toasts();
+        const id1 = t.showToast('a', { duration: 0, position: ToastPosition.BOTTOM_CENTER });
+        const id2 = t.showToast('b', { duration: 0, position: ToastPosition.TOP_RIGHT });
+        const bottom = t.getVisibleToastIds(ToastPosition.BOTTOM_CENTER);
+        expect(bottom).toContain(id1);
+        expect(bottom).not.toContain(id2);
+    });
+
+    it('excludes bt-hiding (exit-animating) toasts', () => {
+        const t = new Toasts();
+        const id = t.showToast('a', { duration: 0 });
+        t.removeToast(id);
+        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(t.getVisibleToastIds()).not.toContain(id);
+    });
+});
+
+describe('ToastButton.disabled', () => {
+    afterEach(cleanup);
+
+    it('renders the button in a disabled state when disabled: true', () => {
+        const t = new Toasts();
+        const id = t.showToast('m', { duration: 0, buttons: [{ label: 'Go', disabled: true }] });
+        const btn = document.getElementById(id)!.querySelector<HTMLButtonElement>('.bt-toast-action');
+        expect(btn?.disabled).toBe(true);
+    });
+
+    it('leaves other buttons enabled when only one has disabled: true', () => {
+        const t = new Toasts();
+        const id = t.showToast('m', { duration: 0, buttons: [
+            { label: 'Disabled', disabled: true },
+            { label: 'Enabled' },
+        ] });
+        const btns = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.bt-toast-action'));
+        expect(btns[0].disabled).toBe(true);
+        expect(btns[1].disabled).toBe(false);
+    });
+});
+
 describe('confirmButton', () => {
     afterEach(() => {
         vi.useRealTimers();

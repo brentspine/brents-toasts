@@ -1878,6 +1878,29 @@ export class Toasts {
         });
     }
 
+    /**
+     * Returns the ids of every currently-visible toast (not yet exiting) across all snackbars -
+     * or just those at `position` when given. Follows the same DOM-querying approach as
+     * `removeAllToasts`/`clearBySource` (queries `.bt-snackbar` nodes directly rather than
+     * iterating `this.snackbars`), so it also sees toasts created by a different same-position
+     * `Toasts` instance sharing a physical snackbar.
+     *
+     * Excludes containers with the `bt-hiding` class (exit-animating toasts that are on their
+     * way out but not yet removed from the DOM). Pass any returned id to
+     * `getToastState`/`updateToast`/`removeToast`/etc. - all delegate to whichever instance
+     * actually owns the toast, same as those methods already do.
+     */
+    getVisibleToastIds(position?: ToastPositionValue): string[] {
+        const ids: string[] = [];
+        document.querySelectorAll<HTMLElement>('.bt-snackbar').forEach(snackbar => {
+            if (position !== undefined && snackbar.dataset.position !== position) return;
+            Array.from(snackbar.children).forEach(child => {
+                if (!child.classList.contains('bt-hiding')) ids.push(child.id);
+            });
+        });
+        return ids;
+    }
+
     // Shared by `promise()` for `loading`/`success`/`error` - each of which accepts a bare
     // message, a full `ToastUpdateOptions` patch, or (for success/error) a function of the
     // settled value/reason. Normalizes all three shapes down to a patch object.

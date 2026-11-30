@@ -7,6 +7,8 @@ export interface ToastButton {
     onClick?: (event: MouseEvent, id: string) => void;
     /** Extra class name(s) appended alongside the built-in `bt-toast-action` class, for consumer styling hooks. */
     className?: string;
+    /** Whether this button renders initially disabled. Re-enable it by passing a fresh `buttons` array to `updateToast(id, { buttons })`. */
+    disabled?: boolean;
 }
 
 export interface ToastButtonStep {
@@ -75,7 +77,9 @@ export function createActionButton(label: string, onClick: (e: MouseEvent) => vo
 
 /** Renders a `ToastButton` - the shared body behind both the top-level `buttons` option and a details item's own `buttons`. `extraClassName` is `bt-toast-detail-action` for the latter. */
 export function renderToastButton(btn: ToastButton, id: string, allowLineBreaks: boolean = true, extraClassName?: string): HTMLButtonElement {
-    return createActionButton(btn.label, (e) => btn.onClick?.(e, id), allowLineBreaks, combineClassNames(extraClassName, btn.className));
+    const el = createActionButton(btn.label, (e) => btn.onClick?.(e, id), allowLineBreaks, combineClassNames(extraClassName, btn.className));
+    if (btn.disabled) el.disabled = true;
+    return el;
 }
 
 interface StepButtonState {

@@ -33,8 +33,8 @@ new ToastBuilder('Heads up.').withIcon(ToastIcon.WARNING).show();
 of these forms:
 
 ```ts live
-// An image URL:
-toasts.showToast('Custom art', { icon: { src: 'https://example.com/icon.svg' } });
+// An image URL (omit `alt` for a decorative icon, set it when the image carries meaning):
+toasts.showToast('Custom art', { icon: { src: 'https://example.com/icon.svg', alt: 'Success checkmark' } });
 // A consumer-owned CSS class (icon-font/background-image style - style
 // `.bt-toast-icon .my-icon-font` yourself, the library renders an empty span):
 toasts.showToast('Icon font', { icon: { class: 'my-icon-font' } });

@@ -61,3 +61,25 @@ registerToastTransition('my-transition', {
 Because `transitioning`/`timer` are computed fresh per call rather than pushed to you, prefer the
 `'update'`/`'pause'`/`'resume'` [lifecycle events](lifecycle.md#lifecycle-events) instead if you
 need to *react* the moment something changes, rather than poll `getToastState()` for it.
+
+## Listing visible toasts
+
+`toasts.getVisibleToastIds(position?)` returns the ids of every currently-visible toast (not yet
+exiting) across all snackbars, or just those at a specific position:
+
+```ts live
+const id1 = toasts.showToast('First');
+const id2 = toasts.showToast('Second');
+
+console.log(toasts.getVisibleToastIds()); // ['toast-0-…', 'toast-1-…']
+```
+
+```ts
+// Filter to one position:
+const topRightIds = toasts.getVisibleToastIds(ToastPosition.TOP_RIGHT);
+```
+
+Toasts that are exit-animating (`bt-hiding`) are excluded, since they're on their way out.
+Any returned id can be passed to `getToastState`/`updateToast`/`removeToast`/etc. - all
+delegate to whichever instance actually owns the toast, same as those methods already do when
+called on a different instance.

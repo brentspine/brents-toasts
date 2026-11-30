@@ -142,7 +142,7 @@ function renderIconSource(el: HTMLElement, source: ToastIconSource): void {
     } else if ('src' in source) {
         const img = document.createElement('img');
         img.src = source.src;
-        img.alt = '';
+        img.alt = source.alt ?? '';
         el.appendChild(img);
     } else if ('class' in source) {
         const span = document.createElement('span');

@@ -72,9 +72,10 @@ Each of these is a call or two to get going; follow the link for the full option
 cases, and worked examples before implementing anything non-trivial with it.
 
 - **Buttons** - plain action buttons, `toasts.closeButton()`, `toasts.confirmButton(...)`
-  (Yes/No → pending → done), and `toasts.stepButton([...])`, the general multi-step primitive
-  behind both. Button clicks never trigger the toast's own `closable` dismiss.
-  → [guide/buttons.md](guide/buttons.md)
+  (Yes/No → pending → done), `toasts.stepButton([...])` (general multi-step primitive), and
+  `toasts.detailsCopyButton(text)` (copies to clipboard, flashes "Copied!"). Button clicks never
+  trigger the toast's own `closable` dismiss. `ToastButton.disabled: true` starts a button
+  disabled; re-enable with `updateToast(id, { buttons })`. → [guide/buttons.md](guide/buttons.md)
 - **Details** - `details: [{ label, value, buttons }]` (or a plain string shorthand) renders an
   expandable block behind an auto-added "Details" toggle; `toasts.detailsCopyButton(text)` is
   the only built-in copyable detail. → [guide/details.md](guide/details.md)
@@ -122,13 +123,14 @@ cases, and worked examples before implementing anything non-trivial with it.
   directly for a tweak that isn't a named "look". Custom ones via
   `registerToastLayout(name, modifiers?)`/`registerToastModifier(name)` plus your own
   `[data-bt-layout="name"]`/`[data-bt-modifiers~="name"]` CSS. → [guide/layouts.md](guide/layouts.md)
-- **Icons** - opt-in `icon: ToastIconValue` (a built-in/registered name, `{ src }`, `{ class }`,
-  a `Node`, or a renderer function) rendered between the accent bar and the message; nothing
-  renders unless set, no automatic severity-derived icon. `ToastIcon.INFO | SUCCESS | WARNING |
-  ERROR | SPINNER` built-ins, extend via `registerToastIcon(name, source)`. Placement is
-  `ICON_LEFT`/`ICON_DISABLED` modifiers (see above), not a separate option; `ICON_POP`/
-  `ICON_BOUNCE` play an opt-in CSS entrance animation on the icon instead (mutually exclusive
-  with each other).
+- **Icons** - opt-in `icon: ToastIconValue` (a built-in/registered name, `{ src, alt? }`,
+  `{ class }`, a `Node`, or a renderer function) rendered between the accent bar and the message;
+  nothing renders unless set, no automatic severity-derived icon. `ToastIcon.INFO | SUCCESS |
+  WARNING | ERROR | SPINNER` built-ins, extend via `registerToastIcon(name, source)`. For
+  `{ src }`, omit `alt` for decorative icons (renders `alt=""`) or set it when the image carries
+  meaning. Placement is `ICON_LEFT`/`ICON_DISABLED` modifiers (see above), not a separate option;
+  `ICON_POP`/`ICON_BOUNCE` play an opt-in CSS entrance animation on the icon instead (mutually
+  exclusive with each other).
   `configure({ promiseIcons })` sets `toasts.promise()`'s pending/success/error/timeout icons.
   → [guide/icons.md](guide/icons.md)
 - **Localization** - bundled `en`/`de`/`es`/`fr` chrome text (`configure({ locale })`), only
@@ -167,7 +169,9 @@ cases, and worked examples before implementing anything non-trivial with it.
   `transitioning` (an `updateToast`/`playToastTransition` transition currently playing - only for
   a transition whose definition sets `durationMs`), and `inStepAction` (a `stepButton`/
   `detailsCopyButton` past its first step, or any button disabled - including `confirmButton`'s
-  pending `onConfirm`). `null` if `id` doesn't exist. → [guide/state.md](guide/state.md)
+  pending `onConfirm`). `null` if `id` doesn't exist. `getVisibleToastIds(position?)` returns all
+  currently-visible (non-exiting) toast ids across all snackbars, or just those at a specific
+  position. → [guide/state.md](guide/state.md)
 
 ## Common mistakes to avoid
 

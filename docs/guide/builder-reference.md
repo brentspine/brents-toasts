@@ -47,8 +47,9 @@ toast's id, same as `showToast()`.
 | `withCloseButton(label?, className?)` | `Toasts.closeButton()` | Appends a ready-made dismiss button |
 | `withConfirmButton(label, onConfirm, options?)` | `Toasts.confirmButton()` | Appends a ready-made confirm-before-action button; see [Buttons](buttons.md) for the full `options` shape |
 | `withStepButton(steps, className?)` | `Toasts.stepButton()` | Appends a general-purpose multi-step button |
+| `withDetailsCopyButton(text, label?, copiedLabel?, className?)` | `Toasts.detailsCopyButton()` | Appends a ready-made "Copy" button that copies `text` to the clipboard and flashes the copied label for 2s; see [Buttons](buttons.md) |
 | `show()` | `Toasts.showToast()` | Terminal call: returns the toast's id |
 
-`withButton`/`withCloseButton`/`withConfirmButton`/`withStepButton` all
+`withButton`/`withCloseButton`/`withConfirmButton`/`withStepButton`/`withDetailsCopyButton` all
 append to the same underlying `buttons` array, so they can be freely mixed
 in one chain and called multiple times.

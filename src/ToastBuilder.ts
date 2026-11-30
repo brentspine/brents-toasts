@@ -137,6 +137,12 @@ export class ToastBuilder {
         this._options.buttons.push(this._toasts.stepButton(steps, className));
         return this;
     }
+    /** Adds a ready-made "Copy" button that copies `text` to the clipboard and flashes `copiedLabel` for 2s. See `Toasts.detailsCopyButton()`. */
+    withDetailsCopyButton(text: string, label?: string, copiedLabel?: string, className?: string): this {
+        if (!this._options.buttons) this._options.buttons = [];
+        this._options.buttons.push(this._toasts.detailsCopyButton(text, label, copiedLabel, className));
+        return this;
+    }
 
     /** @returns the toast's id, same as showToast() */
     show(): string {

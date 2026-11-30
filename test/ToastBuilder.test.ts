@@ -313,7 +313,7 @@ describe('ToastBuilder', () => {
         expect(btn.textContent).toBe('Step2');
     });
 
-    it('withCloseButton/withConfirmButton/withStepButton each initialize buttons when none exist yet', () => {
+    it('withCloseButton/withConfirmButton/withStepButton/withDetailsCopyButton each initialize buttons when none exist yet', () => {
         const t = new Toasts();
         const closeId = new ToastBuilder('m', t).withCloseButton('Dismiss').withDuration(0).show();
         expect(document.getElementById(closeId)!.querySelectorAll('.bt-toast-action').length).toBe(1);
@@ -323,6 +323,35 @@ describe('ToastBuilder', () => {
 
         const stepId = new ToastBuilder('m', t).withStepButton([{ label: 'Step1' }]).withDuration(0).show();
         expect(document.getElementById(stepId)!.querySelectorAll('.bt-toast-action').length).toBe(1);
+
+        const copyId = new ToastBuilder('m', t).withDetailsCopyButton('copy me').withDuration(0).show();
+        expect(document.getElementById(copyId)!.querySelectorAll('.bt-toast-action').length).toBe(1);
+    });
+
+    it('withDetailsCopyButton appends a copy button with correct initial label', () => {
+        const t = new Toasts();
+        const id = new ToastBuilder('m', t)
+            .withButton('First')
+            .withDetailsCopyButton('copy me', 'Copy text')
+            .withDuration(0)
+            .show();
+        const el = document.getElementById(id)!;
+        const buttons = el.querySelectorAll('.bt-toast-action');
+        expect(buttons.length).toBe(2);
+        expect(buttons[1].textContent).toBe('Copy text');
+    });
+
+    it('withIcon { src, alt } sets img alt attribute; omitting alt renders empty string', () => {
+        const t = new Toasts();
+        const idWithAlt = new ToastBuilder('m', t).withIcon({ src: 'icon.svg', alt: 'Success checkmark' }).withDuration(0).show();
+        const imgWithAlt = document.getElementById(idWithAlt)!.querySelector('.bt-toast-icon img') as HTMLImageElement;
+        expect(imgWithAlt).not.toBeNull();
+        expect(imgWithAlt.alt).toBe('Success checkmark');
+
+        const idNoAlt = new ToastBuilder('m', t).withIcon({ src: 'icon.svg' }).withDuration(0).show();
+        const imgNoAlt = document.getElementById(idNoAlt)!.querySelector('.bt-toast-icon img') as HTMLImageElement;
+        expect(imgNoAlt).not.toBeNull();
+        expect(imgNoAlt.alt).toBe('');
     });
 
     it('show() returns the same id shape as showToast and chains across all setters', () => {

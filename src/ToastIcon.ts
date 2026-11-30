@@ -27,7 +27,7 @@
 
 /** What a registered icon name resolves to, or what a raw (non-name) `ToastIconValue` already is
  *  once name-resolution is out of the way. A bare `string` here is literal inline SVG markup. */
-export type ToastIconSource = string | { src: string } | { class: string } | Node | (() => Node);
+export type ToastIconSource = string | { src: string; alt?: string } | { class: string } | Node | (() => Node);
 
 /** Built-in icon names - matches `ToastSeverity`'s naming for the four severity icons, so
  *  `icon: ToastIcon.SUCCESS` reads the same way `withSeverity(ToastSeverity.SUCCESS)` does.
@@ -50,7 +50,7 @@ export type ToastIconNameValue = typeof ToastIcon[keyof typeof ToastIcon] | (str
  *  animated SVG), or a renderer function called fresh on every render (the safest form for a `Node`
  *  that shouldn't be shared/moved between toasts, and the natural place to wire up something like
  *  a Lottie animation without the library depending on it). */
-export type ToastIconValue = ToastIconNameValue | { src: string } | { class: string } | Node | (() => Node);
+export type ToastIconValue = ToastIconNameValue | { src: string; alt?: string } | { class: string } | Node | (() => Node);
 
 function buildSpinner(): Node {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
