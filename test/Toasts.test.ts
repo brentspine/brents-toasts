@@ -2693,6 +2693,32 @@ describe('getToastState (#68)', () => {
         expect(t.getToastState(id)!.detailsOpen).toBe(true);
     });
 
+    it('preserves expanded details panel after updateToast', () => {
+        const t = new Toasts();
+        const id = t.showToast('x', { duration: 0, details: ['d1'] });
+        const toast = document.getElementById(id)!;
+
+        (toast.querySelector('.bt-toast-actions button') as HTMLButtonElement).click();
+        expect(t.getToastState(id)!.detailsOpen).toBe(true);
+
+        t.updateToast(id, { details: ['d2'] });
+        expect(t.getToastState(id)!.detailsOpen).toBe(true);
+        expect(toast.querySelector('.bt-toast-details')!.classList.contains('bt-open')).toBe(true);
+        expect((toast.querySelector('.bt-toast-actions button') as HTMLButtonElement).getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('preserves collapsed details panel after updateToast', () => {
+        const t = new Toasts();
+        const id = t.showToast('x', { duration: 0, details: ['d1'] });
+        const toast = document.getElementById(id)!;
+
+        expect(t.getToastState(id)!.detailsOpen).toBe(false);
+        t.updateToast(id, { details: ['d2'] });
+        expect(t.getToastState(id)!.detailsOpen).toBe(false);
+        expect(toast.querySelector('.bt-toast-details')!.classList.contains('bt-open')).toBe(false);
+        expect((toast.querySelector('.bt-toast-actions button') as HTMLButtonElement).getAttribute('aria-expanded')).toBe('false');
+    });
+
     it('transitioning is true while a playToastTransition() FADE/SHAKE_LR is playing, false once it settles', () => {
         vi.useFakeTimers();
         const t = new Toasts();

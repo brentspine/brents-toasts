@@ -1241,7 +1241,8 @@ export class Toasts {
                 }
             }
             if ('buttons' in update || 'details' in update || 'detailsLabel' in update || 'detailsHideLabel' in update || 'allowLineBreaks' in update) {
-                renderActions(toastRow, toast, state, id, this._getTranslations(), (toastId) => this.resetToastTimer(toastId));
+                const detailsOpen = toast.querySelector('.bt-toast-details')?.classList.contains('bt-open') ?? false;
+                renderActions(toastRow, toast, { ...state, detailsOpen }, id, this._getTranslations(), (toastId) => this.resetToastTimer(toastId));
             }
             if ('icon' in update) applyIcon(toastRow, toastContent, this._resolveIcon(state.icon));
         };

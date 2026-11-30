@@ -235,6 +235,7 @@ interface RenderActionsOptions {
     detailsLabel?: string;
     detailsHideLabel?: string;
     allowLineBreaks: boolean;
+    detailsOpen?: boolean;
 }
 
 // Shared by Toasts.showToast and Toasts.updateToast - fully rebuilds the
@@ -318,6 +319,13 @@ export function renderActions(
         toggleBtn.setAttribute('aria-expanded', 'false');
         toggleBtn.setAttribute('aria-controls', detailsEl.id);
         ensureActions().appendChild(toggleBtn);
+
+        if (opts.detailsOpen) {
+            detailsEl.classList.add('bt-open');
+            toggleBtn.replaceChildren();
+            renderTextWithBreaks(toggleBtn, detailsHideLabel, opts.allowLineBreaks);
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
     }
 
     if (toastActions) toastRow.appendChild(toastActions);
