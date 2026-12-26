@@ -5,7 +5,7 @@ export interface ToastButton {
     label: string;
     /** Receives the click/keyboard-activation event and this toast's id (e.g. to call `removeToast(id)` yourself, or `document.getElementById(id)` to update the toast's own content in place). A throwing `onClick` is caught and warned about, not propagated. */
     onClick?: (event: MouseEvent, id: string) => void;
-    /** Extra class name(s) appended alongside the built-in `bt-toast-action` class, for consumer styling hooks. */
+    /** Extra class name(s) appended alongside the built-in `brents-toasts-toast-action` class, for consumer styling hooks. */
     className?: string;
     /** Whether this button renders initially disabled. Re-enable it by passing a fresh `buttons` array to `updateToast(id, { buttons })`. */
     disabled?: boolean;
@@ -47,14 +47,14 @@ function combineClassNames(...parts: (string | undefined)[]): string | undefined
 // going through createActionButton a second time.
 const buttonAllowLineBreaks = new WeakMap<HTMLButtonElement, boolean>();
 
-// Builds a `<button class="bt-toast-action">` wired so mouse and keyboard
+// Builds a `<button class="brents-toasts-toast-action">` wired so mouse and keyboard
 // activation both stop the event from ever reaching the row's own
 // Enter/Space/click-to-dismiss listeners - no preventDefault, so the button's
 // native click activation still fires normally.
 export function createActionButton(label: string, onClick: (e: MouseEvent) => void, allowLineBreaks: boolean = true, className?: string): HTMLButtonElement {
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = className ? `bt-toast-action ${className}` : 'bt-toast-action';
+    el.className = className ? `brents-toasts-toast-action ${className}` : 'brents-toasts-toast-action';
     // Plain text, like the toast's own title/message when allowHtml is
     // false - "\n" and literal "<br>"/"<br/>" still render as line breaks,
     // unless allowLineBreaks is false.
@@ -75,7 +75,7 @@ export function createActionButton(label: string, onClick: (e: MouseEvent) => vo
     return el;
 }
 
-/** Renders a `ToastButton` - the shared body behind both the top-level `buttons` option and a details item's own `buttons`. `extraClassName` is `bt-toast-detail-action` for the latter. */
+/** Renders a `ToastButton` - the shared body behind both the top-level `buttons` option and a details item's own `buttons`. `extraClassName` is `brents-toasts-toast-detail-action` for the latter. */
 export function renderToastButton(btn: ToastButton, id: string, allowLineBreaks: boolean = true, extraClassName?: string): HTMLButtonElement {
     const el = createActionButton(btn.label, (e) => btn.onClick?.(e, id), allowLineBreaks, combineClassNames(extraClassName, btn.className));
     if (btn.disabled) el.disabled = true;
@@ -95,7 +95,7 @@ interface StepButtonState {
 const stepState = new WeakMap<HTMLButtonElement, StepButtonState>();
 
 /**
- * Whether `el` (a rendered `.bt-toast-action` button) is currently mid multi-step flow - on any
+ * Whether `el` (a rendered `.brents-toasts-toast-action` button) is currently mid multi-step flow - on any
  * `createStepButton` step past the first, or simply disabled. The `disabled` check alone is what
  * makes this also pick up `confirmButton()`'s pending `onConfirm` (which disables every button on
  * the toast directly, rather than going through `stepState`) without `confirmButton` needing to

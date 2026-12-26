@@ -53,26 +53,30 @@ ToastColor.conicGradient('#28a6f5', '#4bb543', 45);
 
 | Field | CSS var | Default |
 |---|---|---|
-| `background` | `--bt-background` | `#333` |
-| `text` | `--bt-text` | `#fff` |
-| `detailsBackground` | `--bt-details-background` | `rgba(0, 0, 0, 0.15)` |
-| `actionColor` | `--bt-action-color` | defaults to `text` |
-| `closeIcon` | `--bt-close-icon` | auto-computed for contrast (see below) |
+| `background` | `--brents-toasts-background` | `#333` |
+| `text` | `--brents-toasts-text` | `#fff` |
+| `detailsBackground` | `--brents-toasts-details-background` | `rgba(0, 0, 0, 0.15)` |
+| `actionColor` | `--brents-toasts-action-color` | defaults to `text` |
+| `closeIcon` | `--brents-toasts-close-icon` | auto-computed for contrast (see below) |
 
-Every field except `closeIcon` mirrors a `--bt-*` custom property on
-`.bt-toast`, so a plain stylesheet rule works just as well if you'd rather
+Two more `--brents-toasts-*` properties are read by the bundled sheet but aren't `theme` fields:
+`--brents-toasts-color` (set inline on `.brents-toasts-toast`/`.brents-toasts-toast-close` from the toast's `color`, painting
+the accent bar) and `--brents-toasts-font-size` (default `14px`, defined on `.brents-toasts-snackbar`).
+
+Every field except `closeIcon` mirrors a `--brents-toasts-*` custom property on
+`.brents-toasts-toast`, so a plain stylesheet rule works just as well if you'd rather
 not touch the JS API at all:
 
 ```css
-.bt-toast {
-  --bt-background: #1e1e2e;
-  --bt-text: #cdd6f4;
+.brents-toasts-toast {
+  --brents-toasts-background: #1e1e2e;
+  --brents-toasts-text: #cdd6f4;
 }
 ```
 
 A key left unset in `theme` is actively cleared (not just skipped), so a
 later `updateToast` that drops a previously-set field falls back to plain
-CSS: the stylesheet default, or your own `.bt-toast { --bt-background: ...
+CSS: the stylesheet default, or your own `.brents-toasts-toast { --brents-toasts-background: ...
 }` rule, rather than leaving a stale inline value behind.
 
 ## Automatic close-icon contrast

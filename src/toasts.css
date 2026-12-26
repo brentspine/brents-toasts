@@ -1,99 +1,99 @@
-/* Positioning/stacking (`.bt-snackbar`, `.bt-toast-container`) lives in
+/* Positioning/stacking (`.brents-toasts-snackbar`, `.brents-toasts-toast-container`) lives in
    toasts-layout.css, gated independently via `injectLayoutStyles` - this
    file is purely the toast card's own look, gated via `injectStyles`. Both
    default to injected; see "Headless / unstyled mode" in
-   docs/guide/config.md. `--font-size` is defined on `.bt-snackbar` over
+   docs/guide/config.md. `--brents-toasts-font-size` is defined on `.brents-toasts-snackbar` over
    there, so uses here fall back to its literal default in case
    toasts-layout.css was opted out of independently of this file. */
-.bt-toast {
+.brents-toasts-toast {
     position: relative;
     min-width: 350px;
-    background-color: var(--bt-background, #333);
+    background-color: var(--brents-toasts-background, #333);
     width: auto;
     display: flex;
     flex-direction: column;
     border-radius: 3px;
-    font-size: var(--font-size, 14px);
-    color: var(--bt-text, #fff);
+    font-size: var(--brents-toasts-font-size, 14px);
+    color: var(--brents-toasts-text, #fff);
     overflow: hidden;
 }
-.bt-toast-row {
+.brents-toasts-toast-row {
     display: flex;
     min-height: 47px;
     align-items: center;
 }
-.bt-toast-close {
+.brents-toasts-toast-close {
     border-radius: 2px 0 0 2px;
     align-self: stretch;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--data-background, #555);
+    background: var(--brents-toasts-color, #555);
     width: 4.5px;
     overflow: hidden;
     transition: width 0.2s;
     flex-shrink: 0;
 }
-.bt-toast-close span { opacity: 0; color: var(--bt-close-icon, inherit); }
+.brents-toasts-toast-close span { opacity: 0; color: var(--brents-toasts-close-icon, inherit); }
 /* :not(:has(...)) keeps hovering an action button from suggesting the
    toast is about to dismiss - clicking a button never does that. Keyboard
    focus (:focus-visible) gets the same reveal as :hover - a sighted keyboard
    user tabbing to the row needs the same visual affordance a mouse user gets,
    not just a bare focus outline with no hint of what activating it does. */
-.bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-close span,
-.bt-toast-row.bt-closable:focus-visible .bt-toast-close span { opacity: 1; }
-.bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-close,
-.bt-toast-row.bt-closable:focus-visible .bt-toast-close {
+.brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-close span,
+.brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-close span { opacity: 1; }
+.brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-close,
+.brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-close {
     cursor: pointer;
     width: 20px;
 }
-.bt-toast-row .bt-toast-content { margin-left: 10px; padding: 6px 0; flex: 1 1 auto; min-width: 0; }
+.brents-toasts-toast-row .brents-toasts-toast-content { margin-left: 10px; padding: 6px 0; flex: 1 1 auto; min-width: 0; }
 /* Opt-in (ToastOptions.icon/ToastsConfig.icon - see ToastIcon.ts) - only
    exists in the DOM when an icon is actually set, so it costs nothing for
-   toasts that don't use it. Sits between .bt-toast-close and
-   .bt-toast-content (applyIcon in ToastRender.ts), so "icon left of the
+   toasts that don't use it. Sits between .brents-toasts-toast-close and
+   .brents-toasts-toast-content (applyIcon in ToastRender.ts), so "icon left of the
    message" is already the default with zero modifiers active. `color:
-   inherit` (from --bt-text) is enough for the single-color built-ins - no
+   inherit` (from --brents-toasts-text) is enough for the single-color built-ins - no
    contrast math needed like the close glyph, since this sits on the card's
    own background, not the accent bar. */
-.bt-toast-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; margin-left: 10px; color: inherit; }
-.bt-toast-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
-@keyframes bt-spin { to { transform: rotate(360deg); } }
-.bt-toast-icon-spin { animation: bt-spin 0.8s linear infinite; }
+.brents-toasts-toast-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; margin-left: 10px; color: inherit; }
+.brents-toasts-toast-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@keyframes brents-toasts-spin { to { transform: rotate(360deg); } }
+.brents-toasts-toast-icon-spin { animation: brents-toasts-spin 0.8s linear infinite; }
 /* Reserves the same 15.5px the close bar gains on hover (4.5px -> 20px) as
    trailing space after the message instead - so a closable toast's overall
    width never changes on hover, without leaving a dead gap between the
    accent bar and the text (where they're meant to sit flush). Sits between
-   .bt-toast-content and .bt-toast-actions when there are buttons, or after
+   .brents-toasts-toast-content and .brents-toasts-toast-actions when there are buttons, or after
    the message otherwise; collapses to 0 exactly as the close bar grows, so
    the two motions cancel out instead of one of them ever widening the row. */
-.bt-toast-row.bt-closable .bt-toast-content { margin-right: 15.5px; transition: margin-right 0.2s; }
-.bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-content,
-.bt-toast-row.bt-closable:focus-visible .bt-toast-content { margin-right: 0; }
+.brents-toasts-toast-row.brents-toasts-closable .brents-toasts-toast-content { margin-right: 15.5px; transition: margin-right 0.2s; }
+.brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-content,
+.brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-content { margin-right: 0; }
 /* ToastOptions.dismissOnClick: false (Toasts.ts's _applyClosableAttrs) - the row body no
    longer dismisses on click, so the close icon is the only click-based way left to close
    and can't rely on the hover/focus-visible reveal above, which a touch user (no hover) or
    a mouse user who never hovers exactly that sliver might never trigger. Same expanded
    state as the `:hover`/`:focus-visible` rules above, just permanent instead of revealed. */
-.bt-toast-row.bt-closable.bt-click-dismiss-disabled .bt-toast-close span { opacity: 1; }
-.bt-toast-row.bt-closable.bt-click-dismiss-disabled .bt-toast-close { cursor: pointer; width: 20px; }
-.bt-toast-row.bt-closable.bt-click-dismiss-disabled .bt-toast-content { margin-right: 0; }
+.brents-toasts-toast-row.brents-toasts-closable.brents-toasts-click-dismiss-disabled .brents-toasts-toast-close span { opacity: 1; }
+.brents-toasts-toast-row.brents-toasts-closable.brents-toasts-click-dismiss-disabled .brents-toasts-toast-close { cursor: pointer; width: 20px; }
+.brents-toasts-toast-row.brents-toasts-closable.brents-toasts-click-dismiss-disabled .brents-toasts-toast-content { margin-right: 0; }
 /* ============================================================
    Modifiers (ToastModifier.ts) - small, composable design tweaks. Unlike
    a `layout` (mutually exclusive, one per toast - see ToastLayout.ts), any
    number of these can be active on one toast at once: Toasts.ts stamps the
    union of a toast's own `modifiers` option and whatever its active
-   `layout` implies as one space-separated `data-bt-modifiers="name1 name2"`
-   attribute, and every rule below is keyed off `[data-bt-modifiers~="name"]`
+   `layout` implies as one space-separated `data-brents-toasts-modifiers="name1 name2"`
+   attribute, and every rule below is keyed off `[data-brents-toasts-modifiers~="name"]`
    (the `~=` selector matches one whitespace-separated token, so it doesn't
-   care what else is present). `data-bt-layout` is still stamped alongside
+   care what else is present). `data-brents-toasts-layout` is still stamped alongside
    it (for simple external targeting, and so a bare `registerToastLayout(name)`
    - no modifiers - can still supply its own from-scratch
-   `[data-bt-layout="name"]` CSS), but no built-in rule below reads it -
+   `[data-brents-toasts-layout="name"]` CSS), but no built-in rule below reads it -
    every built-in layout's actual look comes entirely from the modifiers it
-   composes (see ToastLayout.ts's registry). The `[data-bt-modifiers]`
+   composes (see ToastLayout.ts's registry). The `[data-brents-toasts-modifiers]`
    attribute selector gives every rule here equal-or-higher specificity than
-   the default look's plain `.bt-toast-close`/`:hover` rules above, so they
+   the default look's plain `.brents-toasts-toast-close`/`:hover` rules above, so they
    win outright rather than relying on source order.
    ============================================================ */
 
@@ -101,33 +101,33 @@
    everywhere - for high-frequency/low-importance notifications where the
    default card's footprint is overkill. Mutually exclusive with `wide` in
    effect (both set min-width/spacing) - combining them is undefined, don't. */
-.bt-toast[data-bt-modifiers~="compact"] { min-width: 260px; font-size: calc(var(--font-size, 14px) * 0.92); }
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-row { min-height: 34px; }
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-row .bt-toast-content { margin-left: 8px; padding: 4px 0; margin-right: 10px; }
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-content,
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-row.bt-closable:focus-visible .bt-toast-content { margin-right: 0; }
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-close { width: 3px; }
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-close,
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-row.bt-closable:focus-visible .bt-toast-close { width: 14px; }
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-actions { padding: 0 6px 0 4px; gap: 2px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] { min-width: 260px; font-size: calc(var(--brents-toasts-font-size, 14px) * 0.92); }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-row { min-height: 34px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-row .brents-toasts-toast-content { margin-left: 8px; padding: 4px 0; margin-right: 10px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-content,
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-content { margin-right: 0; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-close { width: 3px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-close,
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-close { width: 14px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-actions { padding: 0 6px 0 4px; gap: 2px; }
 
 /* wide (ToastModifier.WIDE): same rounded-card shape as default, just a
    bigger footprint - for content-heavy toasts (long messages, several
    details) that feel cramped at the default min-width. Mutually exclusive
    with `compact` in effect - see its comment above. */
-.bt-toast[data-bt-modifiers~="wide"] { min-width: 480px; max-width: 640px; }
-.bt-toast[data-bt-modifiers~="wide"] .bt-toast-row .bt-toast-content { margin-left: 16px; padding: 10px 0; }
-.bt-toast[data-bt-modifiers~="wide"] .bt-toast-row.bt-closable .bt-toast-content { margin-right: 20px; }
-.bt-toast[data-bt-modifiers~="wide"] .bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-content,
-.bt-toast[data-bt-modifiers~="wide"] .bt-toast-row.bt-closable:focus-visible .bt-toast-content { margin-right: 4.5px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="wide"] { min-width: 480px; max-width: 640px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="wide"] .brents-toasts-toast-row .brents-toasts-toast-content { margin-left: 16px; padding: 10px 0; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="wide"] .brents-toasts-toast-row.brents-toasts-closable .brents-toasts-toast-content { margin-right: 20px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="wide"] .brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-content,
+.brents-toasts-toast[data-brents-toasts-modifiers~="wide"] .brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-content { margin-right: 4.5px; }
 
-/* stacked-actions (ToastModifier.STACKED_ACTIONS): .bt-toast-row is already
+/* stacked-actions (ToastModifier.STACKED_ACTIONS): .brents-toasts-toast-row is already
    display:flex, so buttons/the details toggle wrapping onto their own
    full-width row below the message - instead of cramping the row - is just
-   flex-wrap plus a 100% flex-basis on .bt-toast-actions, no DOM
+   flex-wrap plus a 100% flex-basis on .brents-toasts-toast-actions, no DOM
    manipulation needed. For toasts with several or long-labeled buttons. */
-.bt-toast[data-bt-modifiers~="stacked-actions"] .bt-toast-row { flex-wrap: wrap; }
-.bt-toast[data-bt-modifiers~="stacked-actions"] .bt-toast-actions {
+.brents-toasts-toast[data-brents-toasts-modifiers~="stacked-actions"] .brents-toasts-toast-row { flex-wrap: wrap; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="stacked-actions"] .brents-toasts-toast-actions {
     flex: 1 1 100%;
     justify-content: flex-end;
     padding: 0 10px 8px;
@@ -137,18 +137,18 @@
 /* full-bleed (ToastModifier.FULL_BLEED): edge-to-edge banner look - square
    corners, and the toast stretches to the snackbar's full content width
    instead of shrink-wrapping. :has() is already relied on elsewhere in this
-   file (the :not(:has(.bt-toast-actions:hover)) rule above), so reaching up
-   to style .bt-toast-container from its .bt-toast child here follows the
+   file (the :not(:has(.brents-toasts-toast-actions:hover)) rule above), so reaching up
+   to style .brents-toasts-toast-container from its .brents-toasts-toast child here follows the
    same established pattern rather than introducing a new technique. Niche:
    most effective at a *-center position - at *-left/*-right the card no
    longer visually "belongs" to one edge once it spans the full width. */
-.bt-toast-container:has(.bt-toast[data-bt-modifiers~="full-bleed"]) { width: 100%; }
-.bt-toast[data-bt-modifiers~="full-bleed"] { width: 100%; min-width: 0; border-radius: 0; }
+.brents-toasts-toast-container:has(.brents-toasts-toast[data-brents-toasts-modifiers~="full-bleed"]) { width: 100%; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="full-bleed"] { width: 100%; min-width: 0; border-radius: 0; }
 
 /* accent-top (ToastModifier.ACCENT_TOP): the accent bar becomes a thin
    horizontal strip across the top of the card instead of a left vertical
-   bar, Material-style - via a ::before pseudo-element on .bt-toast itself,
-   not .bt-toast-close, so this modifier's own CSS never touches the close
+   bar, Material-style - via a ::before pseudo-element on .brents-toasts-toast itself,
+   not .brents-toasts-toast-close, so this modifier's own CSS never touches the close
    button's resting position. At rest it collapses the now-redundant default
    left bar entirely (width/opacity 0, not display:none, so layout stays
    stable) - the top strip already carries the color-identity role, so a
@@ -168,42 +168,42 @@
    Pass `modifiers: [ToastModifier.ACCENT_TOP, ToastModifier.CLOSE_CORNER]`
    together to get the familiar "strip + corner glyph" look - there's no
    built-in `ToastLayout` preset for this combination. Reads
-   --data-background straight off .bt-toast, which applyColor() in
-   ToastRender.ts already sets there alongside .bt-toast-close. */
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-row { padding-top: 4px; }
-.bt-toast[data-bt-modifiers~="accent-top"]::before {
+   --brents-toasts-color straight off .brents-toasts-toast, which applyColor() in
+   ToastRender.ts already sets there alongside .brents-toasts-toast-close. */
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-row { padding-top: 4px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"]::before {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     height: 4px;
-    background: var(--data-background, #555);
+    background: var(--brents-toasts-color, #555);
 }
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-close {
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-close {
     display: flex;
     width: 0;
     opacity: 0;
 }
-/* The default look's own hover/focus-visible rules (`.bt-toast-row.bt-closable:hover...
-   .bt-toast-close`, near the top of this file) out-specificity the plain rest-state rule
+/* The default look's own hover/focus-visible rules (`.brents-toasts-toast-row.brents-toasts-closable:hover...
+   .brents-toasts-toast-close`, near the top of this file) out-specificity the plain rest-state rule
    right above this comment (they add :hover/:not(:has(...)) to the selector), which is what
    let width leak through to 20px on hover even before this rule existed, with opacity stuck
    at 0 - the invisible-box bug from #129. Restating both width AND opacity explicitly here
    (rather than just opacity, relying on the default rule's width) makes the reveal a
    deliberate, self-contained choice instead of an accidental side effect of selector
    specificity math. transition is intentionally left unset so it falls through to the base
-   `.bt-toast-close` rule's `transition: width 0.2s`, giving the same smooth reveal as the
+   `.brents-toasts-toast-close` rule's `transition: width 0.2s`, giving the same smooth reveal as the
    default look instead of an abrupt snap. */
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-close,
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-row.bt-closable:focus-visible .bt-toast-close {
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-close,
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-close {
     width: 20px;
     opacity: 1;
     cursor: pointer;
 }
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-row .bt-toast-content { margin-left: 12px; margin-right: 12px; }
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-content,
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-row.bt-closable:focus-visible .bt-toast-content { margin-right: 0; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-row .brents-toasts-toast-content { margin-left: 12px; margin-right: 12px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-content,
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-content { margin-right: 0; }
 
 /* The three close-button variants below (close-hidden, close-corner,
    close-pinned-right) are mutually exclusive in effect (see the comment on
@@ -223,23 +223,23 @@
    row/container, never to this element's own visibility (see Toasts.ts) -
    hiding it is purely cosmetic, same "modifiers carry no JS behavior"
    guarantee every other one relies on. */
-.bt-toast[data-bt-modifiers~="close-hidden"] .bt-toast-close { display: none; }
-.bt-toast[data-bt-modifiers~="close-hidden"] .bt-toast-row .bt-toast-content { margin-left: 12px; margin-right: 12px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-hidden"] .brents-toasts-toast-close { display: none; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-hidden"] .brents-toasts-toast-row .brents-toasts-toast-content { margin-left: 12px; margin-right: 12px; }
 
-/* close-corner (ToastModifier.CLOSE_CORNER): .bt-toast-close is taken out
+/* close-corner (ToastModifier.CLOSE_CORNER): .brents-toasts-toast-close is taken out
    of flex flow entirely and becomes a small circular button overlaid on the
-   card's top-right corner (modal-"x"-style), so .bt-toast-content/
-   .bt-toast-actions can use the row's full width beneath it. Niche: this
+   card's top-right corner (modal-"x"-style), so .brents-toasts-toast-content/
+   .brents-toasts-toast-actions can use the row's full width beneath it. Niche: this
    visually detaches the close affordance from the row it logically belongs
    to - the ARIA/keyboard target is unchanged, still the row/container (see
    Toasts.ts's _applyClosableAttrs), only its on-screen position moves.
-   Gated on .bt-closable (not shown unconditionally like the rest of this
+   Gated on .brents-toasts-closable (not shown unconditionally like the rest of this
    rule used to be) - a non-closable toast has nothing for it to do, and an
    always-visible "x" on one falsely promised clicking it would dismiss the
    toast (#115). */
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-row { padding: 8px 30px 8px 0; }
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-close { display: none; }
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-row.bt-closable .bt-toast-close {
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-row { padding: 8px 30px 8px 0; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-close { display: none; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-row.brents-toasts-closable .brents-toasts-toast-close {
     display: flex;
     position: absolute;
     top: 6px;
@@ -250,22 +250,22 @@
     opacity: 1;
     transition: none;
 }
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-close span { opacity: 0.85; }
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-close:hover span { opacity: 1; }
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-row .bt-toast-content { margin-left: 12px; margin-right: 0; }
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-row.bt-closable:hover:not(:has(.bt-toast-actions:hover)) .bt-toast-content,
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-row.bt-closable:focus-visible .bt-toast-content { margin-right: 0; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-close span { opacity: 0.85; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-close:hover span { opacity: 1; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-row .brents-toasts-toast-content { margin-left: 12px; margin-right: 0; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-row.brents-toasts-closable:hover:not(:has(.brents-toasts-toast-actions:hover)) .brents-toasts-toast-content,
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-row.brents-toasts-closable:focus-visible .brents-toasts-toast-content { margin-right: 0; }
 
 /* close-pinned-right (ToastModifier.CLOSE_PINNED_RIGHT): close button
-   always visible (for a closable toast - see the .bt-closable gate below,
+   always visible (for a closable toast - see the .brents-toasts-closable gate below,
    #115), pinned to the row's trailing edge instead of a hover-revealed
-   leading accent bar - pure flex `order` reordering, .bt-toast-row is
+   leading accent bar - pure flex `order` reordering, .brents-toasts-toast-row is
    already display:flex so no DOM change is needed. Unlike the old bundled
    close-persistent-right modifier this used to be part of, it does NOT
    touch the card background - pair it with filled-background below (see
    ToastLayout.PROMINENT) if that look is wanted too. */
-.bt-toast[data-bt-modifiers~="close-pinned-right"] .bt-toast-close { display: none; }
-.bt-toast[data-bt-modifiers~="close-pinned-right"] .bt-toast-row.bt-closable .bt-toast-close {
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-pinned-right"] .brents-toasts-toast-close { display: none; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-pinned-right"] .brents-toasts-toast-row.brents-toasts-closable .brents-toasts-toast-close {
     display: flex;
     order: 3;
     width: 28px;
@@ -274,7 +274,7 @@
        stacked with filled-background, the color already shows via the card
        background, so the close button just blends into it. Must be the full
        `background` shorthand, not `background-color` alone: the base
-       .bt-toast-close rule above sets `background: var(--data-background, ...)`,
+       .brents-toasts-toast-close rule above sets `background: var(--brents-toasts-color, ...)`,
        and when that color is a gradient (ToastColor.gradient()/etc - see
        theming.md) the shorthand routes it into background-image, not
        background-color, so `background-color: transparent` would leave the
@@ -289,94 +289,94 @@
     border-radius: 0 2px 2px 0;
     transition: none;
 }
-.bt-toast[data-bt-modifiers~="close-pinned-right"] .bt-toast-row.bt-closable .bt-toast-close span { opacity: 1; }
-.bt-toast[data-bt-modifiers~="close-pinned-right"] .bt-toast-row .bt-toast-content {
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-pinned-right"] .brents-toasts-toast-row.brents-toasts-closable .brents-toasts-toast-close span { opacity: 1; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-pinned-right"] .brents-toasts-toast-row .brents-toasts-toast-content {
     order: 1;
     margin-right: 10px;
     transition: none;
 }
-.bt-toast[data-bt-modifiers~="close-pinned-right"] .bt-toast-actions { order: 2; }
-.bt-toast[data-bt-modifiers~="close-pinned-right"] .bt-toast-row.bt-closable:hover .bt-toast-close {
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-pinned-right"] .brents-toasts-toast-actions { order: 2; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-pinned-right"] .brents-toasts-toast-row.brents-toasts-closable:hover .brents-toasts-toast-close {
     width: 28px;
     cursor: pointer;
 }
-.bt-toast[data-bt-modifiers~="close-pinned-right"] .bt-toast-row.bt-closable:hover .bt-toast-content {
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-pinned-right"] .brents-toasts-toast-row.brents-toasts-closable:hover .brents-toasts-toast-content {
     margin-right: 10px;
 }
 
 /* filled-background (ToastModifier.FILLED_BACKGROUND): independent of the
    close-button variants above (not part of their mutual-exclusivity group)
    - just paints the whole card from the toast's own color instead of the
-   default flat --bt-background. */
-.bt-toast[data-bt-modifiers~="filled-background"] {
-    /* --bt-background (unset unless a theme explicitly overrides it) still
+   default flat --brents-toasts-background. */
+.brents-toasts-toast[data-brents-toasts-modifiers~="filled-background"] {
+    /* --brents-toasts-background (unset unless a theme explicitly overrides it) still
        wins when present, so an explicit per-toast/config theme.background
        stays an override rather than being silently swallowed by this
        modifier. */
-    background: var(--bt-background, var(--data-background, #333));
+    background: var(--brents-toasts-background, var(--brents-toasts-color, #333));
 }
 
 /* icon-left (ToastModifier.ICON_LEFT) / icon-disabled (ToastModifier.ICON_DISABLED):
    the only two icon-placement modifiers implemented so far - see the TODO in
    ToastModifier.ts for why further placements (icon-right, icon-top, replacing
-   the accent bar) are deferred. Both rules touch only .bt-toast-icon itself,
+   the accent bar) are deferred. Both rules touch only .brents-toasts-toast-icon itself,
    never another element's rules - "modifiers only move the icon". */
-.bt-toast[data-bt-modifiers~="icon-left"] .bt-toast-icon {
+.brents-toasts-toast[data-brents-toasts-modifiers~="icon-left"] .brents-toasts-toast-icon {
     /* Already the default position with no modifiers active - this pins it
-       there under modifiers that reorder .bt-toast-row's other children via
+       there under modifiers that reorder .brents-toasts-toast-row's other children via
        `order` (close-pinned-right below), so icon+close-pinned-right still
        renders the icon first instead of falling in behind. */
     order: -1;
 }
-.bt-toast[data-bt-modifiers~="icon-disabled"] .bt-toast-icon { display: none; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="icon-disabled"] .brents-toasts-toast-icon { display: none; }
 
 /* icon-pop / icon-bounce (ToastModifier.ICON_POP / ICON_BOUNCE): opt-in
-   entrance animations for .bt-toast-icon, plain CSS keyframes that play
+   entrance animations for .brents-toasts-toast-icon, plain CSS keyframes that play
    once whenever the element is (re)created - applyIcon (ToastRender.ts)
    fully rebuilds it on every showToast/updateToast({ icon }) rather than
    diffing, so the animation replays naturally with no JS involvement.
    Mutually exclusive in effect (both animate the same element on mount) -
-   pick one. Targets only .bt-toast-icon itself, same "modifiers only move
+   pick one. Targets only .brents-toasts-toast-icon itself, same "modifiers only move
    the icon" scoping as icon-left/icon-disabled above; composes cleanly
-   with ToastIcon.SPINNER since bt-spin (below) targets the spinner's own
+   with ToastIcon.SPINNER since brents-toasts-spin (below) targets the spinner's own
    inner <svg>, not this wrapper. */
-@keyframes bt-icon-pop {
+@keyframes brents-toasts-icon-pop {
     from { transform: scale(0.5); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
 }
-.bt-toast[data-bt-modifiers~="icon-pop"] .bt-toast-icon { animation: bt-icon-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.brents-toasts-toast[data-brents-toasts-modifiers~="icon-pop"] .brents-toasts-toast-icon { animation: brents-toasts-icon-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-@keyframes bt-icon-bounce {
+@keyframes brents-toasts-icon-bounce {
     0% { transform: scale(0.3); opacity: 0; }
     50% { transform: scale(1.15); opacity: 1; }
     70% { transform: scale(0.9); }
     100% { transform: scale(1); }
 }
-.bt-toast[data-bt-modifiers~="icon-bounce"] .bt-toast-icon { animation: bt-icon-bounce 0.5s ease-out; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="icon-bounce"] .brents-toasts-toast-icon { animation: brents-toasts-icon-bounce 0.5s ease-out; }
 
 /* Icon-only sizing/spacing touch-ups so the icon slot still looks right
    under modifiers whose own rules resize/reposition its neighbors - each
-   rule below only ever targets .bt-toast-icon, the existing modifier rules
+   rule below only ever targets .brents-toasts-toast-icon, the existing modifier rules
    above are untouched. */
-.bt-toast[data-bt-modifiers~="compact"] .bt-toast-icon { width: 16px; height: 16px; margin-left: 8px; }
-.bt-toast[data-bt-modifiers~="accent-top"] .bt-toast-icon { margin-left: 12px; }
-.bt-toast[data-bt-modifiers~="close-corner"] .bt-toast-icon { margin-left: 12px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="compact"] .brents-toasts-toast-icon { width: 16px; height: 16px; margin-left: 8px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="accent-top"] .brents-toasts-toast-icon { margin-left: 12px; }
+.brents-toasts-toast[data-brents-toasts-modifiers~="close-corner"] .brents-toasts-toast-icon { margin-left: 12px; }
 
-.bt-toast-row .bt-toast-title { font-weight: 600; }
+.brents-toasts-toast-row .brents-toasts-toast-title { font-weight: 600; }
 /* align-self: stretch makes this column span the row's full height, and
    padding (not margin) folds the former side gaps into the hoverable box
-   itself, so :has(.bt-toast-actions:hover) above covers the whole right-hand
+   itself, so :has(.brents-toasts-toast-actions:hover) above covers the whole right-hand
    column - approaching from the right edge, or from above/below the
    button's own tight content box, never counts as hovering the row. */
-.bt-toast-actions { display: flex; align-items: center; gap: 4px; padding: 0 10px 0 6px; box-sizing: border-box; flex-shrink: 0; align-self: stretch; }
-.bt-toast-action {
+.brents-toasts-toast-actions { display: flex; align-items: center; gap: 4px; padding: 0 10px 0 6px; box-sizing: border-box; flex-shrink: 0; align-self: stretch; }
+.brents-toasts-toast-action {
     -webkit-appearance: none;
     appearance: none;
     background: none;
     border: none;
     margin: 0;
     padding: 4px 2px;
-    color: var(--bt-action-color, inherit);
+    color: var(--brents-toasts-action-color, inherit);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -384,53 +384,53 @@
     text-decoration: underline;
     text-underline-offset: 2px;
 }
-.bt-toast-action:hover,
-.bt-toast-action:focus-visible { opacity: 1; }
+.brents-toasts-toast-action:hover,
+.brents-toasts-toast-action:focus-visible { opacity: 1; }
 /* A step button (e.g. confirmButton()'s confirm step, or a pending async
    onClick) disables itself while a click's outcome is still pending, so it
    reads as inert instead of still inviting another click. */
-.bt-toast-action:disabled { opacity: 0.6; cursor: default; pointer-events: none; }
+.brents-toasts-toast-action:disabled { opacity: 0.6; cursor: default; pointer-events: none; }
 
-.bt-toast-details {
+.brents-toasts-toast-details {
     display: none;
     flex-direction: column;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
-    background: var(--bt-details-background, rgba(0, 0, 0, 0.15));
+    background: var(--brents-toasts-details-background, rgba(0, 0, 0, 0.15));
     padding: 4px 10px;
     font-size: 0.92em;
 }
-.bt-toast-details.bt-open { display: flex; }
-.bt-toast-detail-item {
+.brents-toasts-toast-details.brents-toasts-open { display: flex; }
+.brents-toasts-toast-detail-item {
     display: flex;
     align-items: baseline;
     gap: 10px;
     padding: 6px 0;
 }
-.bt-toast-detail-item + .bt-toast-detail-item { border-top: 1px solid rgba(255, 255, 255, 0.08); }
-.bt-toast-detail-text {
+.brents-toasts-toast-detail-item + .brents-toasts-toast-detail-item { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.brents-toasts-toast-detail-text {
     flex: 1 1 auto;
     min-width: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     white-space: pre-wrap;
     word-break: break-word;
 }
-.bt-toast-detail-label { font-weight: 600; opacity: 0.8; margin-right: 6px; }
-.bt-toast-detail-action { flex-shrink: 0; font-size: 0.95em; }
+.brents-toasts-toast-detail-label { font-weight: 600; opacity: 0.8; margin-right: 6px; }
+.brents-toasts-toast-detail-action { flex-shrink: 0; font-size: 0.95em; }
 
-.bt-toast-progress {
+.brents-toasts-toast-progress {
     position: absolute;
     left: 0;
     right: 0;
     pointer-events: none;
 }
-.bt-toast-progress[data-position="top"] { top: 0; }
-.bt-toast-progress[data-position="bottom"] { bottom: 0; }
+.brents-toasts-toast-progress[data-position="top"] { top: 0; }
+.brents-toasts-toast-progress[data-position="bottom"] { bottom: 0; }
 
-.bt-toast-progress-fill {
+.brents-toasts-toast-progress-fill {
     width: 100%;
     height: 100%;
     will-change: transform;
 }
-.bt-toast-progress-fill[data-origin="left"]   { transform-origin: 0% 50%; }
-.bt-toast-progress-fill[data-origin="right"]  { transform-origin: 100% 50%; }
-.bt-toast-progress-fill[data-origin="center"] { transform-origin: 50% 50%; }
+.brents-toasts-toast-progress-fill[data-origin="left"]   { transform-origin: 0% 50%; }
+.brents-toasts-toast-progress-fill[data-origin="right"]  { transform-origin: 100% 50%; }
+.brents-toasts-toast-progress-fill[data-origin="center"] { transform-origin: 50% 50%; }

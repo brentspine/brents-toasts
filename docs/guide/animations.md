@@ -96,7 +96,7 @@ A `ToastAnimationDefinition` is four hooks plus two settings:
 
 | Field | Called | Purpose |
 |---|---|---|
-| `containerTransition` | Applied once, inline, to `.bt-toast-container` at creation | The CSS `transition` value governing entrance, this toast's own exit, its own-resize reflow, *and* (temporarily, passed through as `causingTransition`) how sibling toasts move when this one enters/exits. |
+| `containerTransition` | Applied once, inline, to `.brents-toasts-toast-container` at creation | The CSS `transition` value governing entrance, this toast's own exit, its own-resize reflow, *and* (temporarily, passed through as `causingTransition`) how sibling toasts move when this one enters/exits. |
 | `enterFrom(ctx, targetOffsetPx)` | Synchronously, once the toast's resting stack offset is known, right before it becomes visible | Set the "from" (hidden) styles. |
 | `enterTo(ctx, targetOffsetPx)` | One animation frame later | Set the "to" (resting) styles; `containerTransition` animates between the two. |
 | `enterDurationMs` | n/a | How long (ms) the entrance visual takes. Drives when the `'visible'` [lifecycle event](lifecycle.md#lifecycle-events) fires - optional, defaults to `0` (fires on the next tick after mounting) if omitted, so existing custom animations registered before this field existed keep working, just less precisely timed. |
@@ -104,6 +104,6 @@ A `ToastAnimationDefinition` is four hooks plus two settings:
 | `exitDurationMs` | n/a | How long (ms) the exit visual takes before the DOM node is actually removed. Should match whatever `containerTransition`/`exit()` relies on. |
 
 `ctx` (`ToastAnimationHookContext`) gives you `container` (the
-`.bt-toast-container` element, safe to read/set styles on directly) and
+`.brents-toasts-toast-container` element, safe to read/set styles on directly) and
 `edge` (`'top' | 'bottom'`, which viewport edge this toast's position
 anchors to).

@@ -7,7 +7,7 @@ const DEFAULT_GRADIENT_ANGLE = 135;
 
 /** Builds a `linear-gradient(...)` CSS string from two or more color stops, for use anywhere a
  *  plain `color` string is accepted (`ToastOptions.color`, `ToastsConfig.color`/`colors`,
- *  `ToastTheme.background`, ...) - `background-color: var(--data-background, ...)` was swapped
+ *  `ToastTheme.background`, ...) - `background-color: var(--brents-toasts-color, ...)` was swapped
  *  for the `background` shorthand throughout `toasts.css` specifically so a gradient string here
  *  paints correctly instead of being silently dropped (an invalid `background-color` value falls
  *  back to nothing, not even its own `var()` fallback - see git history for details).

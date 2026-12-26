@@ -27,7 +27,7 @@ looking for a matching `layout` entry - not every modifier has one.
 
 ## Built-in modifiers
 
-`ToastModifier` values, keyed off `[data-bt-modifiers~="name"]`. Usable
+`ToastModifier` values, keyed off `[data-brents-toasts-modifiers~="name"]`. Usable
 standalone, stacked with each other, and/or layered on top of a `layout`:
 
 | Name | `ToastModifier` constant | Behavior |
@@ -104,10 +104,10 @@ toasts.showToast('Deployed.', {
 ## How it works
 
 Unlike `animation`, neither a layout nor a modifier carries any JS behavior.
-`showToast`/`updateToast` stamp `data-bt-layout="<name>"` on the toast's
-`.bt-toast` element, and separately union that layout's own modifiers (see
+`showToast`/`updateToast` stamp `data-brents-toasts-layout="<name>"` on the toast's
+`.brents-toasts-toast` element, and separately union that layout's own modifiers (see
 `ToastLayout.ts`'s registry) with the explicit `modifiers` option into one
-space-separated `data-bt-modifiers="name1 name2"` attribute - every actual
+space-separated `data-brents-toasts-modifiers="name1 name2"` attribute - every actual
 visual rule lives in plain CSS keyed off one of those two attributes, the
 same "or entirely in plain CSS, no API involvement" pattern `theme` already
 follows. `registerToastLayout(name, modifiers?)`/`registerToastModifier(name)`
@@ -140,9 +140,9 @@ registerToastLayout('title-right');
 ```
 
 ```css
-/* .bt-toast-row is already display: flex, so most structural changes are
+/* .brents-toasts-toast-row is already display: flex, so most structural changes are
    just a flex `order` reorder - no DOM manipulation needed. */
-.bt-toast[data-bt-layout="title-right"] .bt-toast-title {
+.brents-toasts-toast[data-brents-toasts-layout="title-right"] .brents-toasts-toast-title {
   order: 2;
   text-align: right;
 }

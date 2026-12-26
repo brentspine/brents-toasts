@@ -36,7 +36,7 @@ of these forms:
 // An image URL (omit `alt` for a decorative icon, set it when the image carries meaning):
 toasts.showToast('Custom art', { icon: { src: 'https://example.com/icon.svg', alt: 'Success checkmark' } });
 // A consumer-owned CSS class (icon-font/background-image style - style
-// `.bt-toast-icon .my-icon-font` yourself, the library renders an empty span):
+// `.brents-toasts-toast-icon .my-icon-font` yourself, the library renders an empty span):
 toasts.showToast('Icon font', { icon: { class: 'my-icon-font' } });
 // A hand-built Node:
 const node = document.createElement('span');
@@ -95,7 +95,7 @@ and disabling are, for now.
 Also modifier-driven, and opt-in: `ToastModifier.ICON_POP` plays a quick
 scale+fade pop-in when the icon (re)renders, `ToastModifier.ICON_BOUNCE`
 plays an elastic bounce-in instead. Both are plain CSS `@keyframes` on
-`.bt-toast-icon` itself - no JS involved, and they replay naturally on an
+`.brents-toasts-toast-icon` itself - no JS involved, and they replay naturally on an
 `updateToast({ icon })` that changes the icon, since it's rebuilt from
 scratch like every other icon change. Mutually exclusive in effect (pick
 one, not both); composes fine with `ToastIcon.SPINNER`, since the spinner's

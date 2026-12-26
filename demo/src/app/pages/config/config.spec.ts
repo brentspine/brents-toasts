@@ -192,7 +192,7 @@ describe('Config', () => {
 
     component.resetConfig();
     const findButton = (label: string) =>
-      Array.from(document.querySelectorAll<HTMLButtonElement>('.bt-toast-actions button')).find((b) => b.textContent === label);
+      Array.from(document.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-actions button')).find((b) => b.textContent === label);
 
     findButton('Reset')!.click();
     findButton('Yes')!.click();

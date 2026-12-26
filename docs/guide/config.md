@@ -208,9 +208,9 @@ positioning toasts within a stack:
 toasts.configure({ gap: 16 });
 ```
 
-`zIndex` (default `10000`) sets every snackbar's stacking context, applied as the `--bt-z-index`
+`zIndex` (default `10000`) sets every snackbar's stacking context, applied as the `--brents-toasts-z-index`
 CSS custom property (same inline-override-over-stylesheet-default pattern [Theming](theming.md)'s
-`--bt-*` properties use, so plain CSS targeting `.bt-snackbar` still works) - raise it if toasts
+`--brents-toasts-*` properties use, so plain CSS targeting `.brents-toasts-snackbar` still works) - raise it if toasts
 need to render above some other fixed/high-`z-index` element in your app:
 
 ```ts live
@@ -270,17 +270,17 @@ The library's bundled CSS is split into two independently injected sheets, each 
 `<style>` tag added to `<head>` the first time any toast renders - there's no separate
 stylesheet to `<link>`, which is what makes the library drop-in:
 
-- **`toasts.css`** (`<style id="toasts-styles">`, gated by `injectStyles`) - the toast
+- **`toasts.css`** (`<style data-brents-toasts-styles="styles">`, gated by `injectStyles`) - the toast
   card's own look: colors, borders, spacing, the built-in modifier looks. This is what
   most "headless" consumers actually want to opt out of.
-- **`toasts-layout.css`** (`<style id="toasts-layout-styles">`, gated by
-  `injectLayoutStyles`) - positioning and stacking only: `.bt-snackbar`/
-  `.bt-toast-container`'s fixed positioning, z-index, and the flex layout that anchors
+- **`toasts-layout.css`** (`<style data-brents-toasts-styles="layout">`, gated by
+  `injectLayoutStyles`) - positioning and stacking only: `.brents-toasts-snackbar`/
+  `.brents-toasts-toast-container`'s fixed positioning, z-index, and the flex layout that anchors
   toasts to their configured edge and stacks them without overlapping.
 
 The two are independent, so you can opt out of just the look while keeping working
 positioning/stacking for free - the common case, e.g. a design system that wants to
-style `.bt-toast`/`.bt-toast-row`/`.bt-toast-details`/etc. from scratch instead of
+style `.brents-toasts-toast`/`.brents-toasts-toast-row`/`.brents-toasts-toast-details`/etc. from scratch instead of
 overriding the bundled sheet:
 
 ```ts live
@@ -297,26 +297,47 @@ to reproduce):
 toasts.configure({ injectStyles: false, injectLayoutStyles: false });
 ```
 
-The `.bt-toast`, `.bt-toast-row`, `.bt-toast-details`, `.bt-snackbar`,
-`.bt-toast-container`, and every other class name/DOM structure the library renders are
+The `.brents-toasts-toast`, `.brents-toasts-toast-row`, `.brents-toasts-toast-details`, `.brents-toasts-snackbar`,
+`.brents-toasts-toast-container`, and every other class name/DOM structure the library renders are
 unaffected either way and remain the public styling surface - toasts still function
 fully with both `false`, they just render with no built-in look or positioning until you
 supply your own CSS targeting those classes (see [Theming](theming.md) for the full list
-of `--bt-*` custom properties the bundled sheet itself relies on, if you want to reuse
+of `--brents-toasts-*` custom properties the bundled sheet itself relies on, if you want to reuse
 them).
 
 Each only has an effect if set **before the first toast is shown** by any `Toasts`
 instance on the page: each injected `<style>` tag is a single document-wide resource
-(deduped by its `id`, not per-instance), so once any instance has injected one, a later
+(deduped by its `data-brents-toasts-styles` kind plus the library version in `data-brents-toasts-version`, not
+per-instance), so once any instance has injected one, a later
 `configure({ injectStyles: false })`/`configure({ injectLayoutStyles: false })` on a
 different instance can't retroactively remove it. Set them as early as possible - e.g.
 immediately after import, before your app's first `showToast()` call.
+
+## Running on pages you don't own
+
+Browser extension content scripts, embeds and widgets share the DOM with markup and CSS
+they don't control. The library keeps its footprint in that DOM unambiguous:
+
+- It never adopts, assigns or looks up a page-level `id` of its own: the snackbar
+  containers are found again through in-memory references, not `#snackbar` or similar.
+  A page element that happens to use a generic id can't be taken over or block anything.
+- Generated toast ids are `brents-toasts-toast-<n>-<random>`. Every class name is `brents-toasts-`-prefixed, and
+  every CSS custom property the library sets or reads is `--brents-toasts-`-prefixed (including
+  `--brents-toasts-color`, the toast's `color`, and `--brents-toasts-font-size`).
+- The injected `<style>` tags are marked with `data-brents-toasts-styles`/`data-brents-toasts-version` rather
+  than an `id`, and deduped per library version. A second, different copy of the library
+  on the same page (e.g. a site's own copy next to your extension's) injects its own sheet
+  instead of silently running against the other version's CSS.
+- It adds no comment nodes or other markers to the page beyond its own `<style>` tags and
+  the `.brents-toasts-root` container on `<body>`.
+- The bundled CSS ships minified, and every build ships with a source map
+  (`dist/*.js.map`) for store review.
 
 ## Page/section-local instances
 
 For defaults scoped to one page or section, instantiate your own `Toasts`
 and configure that instead. It renders into the same on-screen snackbar
-(same-position instances share one physical container, see below), so you
+(same-position instances share one physical container at every position, see below), so you
 get different defaults without a second visual container:
 
 ```ts live

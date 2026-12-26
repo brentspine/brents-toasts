@@ -26,4 +26,5 @@ export const DOCS_TOPICS: DocsTopic[] = [
   { slug: 'localization', title: 'Localization' },
   { slug: 'state', title: 'Toast state' },
   { slug: 'builder-reference', title: 'ToastBuilder reference' },
+  { slug: 'upgrading', title: 'Upgrading' },
 ];

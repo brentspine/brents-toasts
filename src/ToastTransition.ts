@@ -1,6 +1,6 @@
 /*
   How `Toasts.updateToast` visually applies a patch to an already-rendered
-  toast: the whole `.bt-toast` card (content + color + actions - not just the
+  toast: the whole `.brents-toasts-toast` card (content + color + actions - not just the
   message) rebuilt all-at-once mid-transition, e.g. for a `promise()`
   loading->success/error swap. Mirrors `ToastAnimation.ts`'s shape (a plain
   registry keyed by name, extensible via `registerToastTransition`) rather
@@ -27,7 +27,7 @@ export type ToastTransitionValue = typeof ToastTransition[keyof typeof ToastTran
 
 export interface ToastTransitionDefinition {
     /**
-     * Runs the transition against `toast` (the `.bt-toast` card), calling
+     * Runs the transition against `toast` (the `.brents-toasts-toast` card), calling
      * `mutate` at whatever point the new content should actually appear -
      * once, synchronously or later (e.g. after a fade-out completes).
      * `mutate` applies every visual field the update touched

@@ -108,8 +108,8 @@ cases, and worked examples before implementing anything non-trivial with it.
   `registerToastAnimation(...)` for a custom one. Auto-overridden with `NONE` when
   `prefers-reduced-motion: reduce` is set (or forced/disabled via `configure({ reducedMotion })`).
   → [guide/animations.md](guide/animations.md)
-- **Theming** - every color is a `--bt-*` CSS custom property; override via `theme:` on
-  `configure()`/a single toast, or with plain CSS on `.bt-toast`. `color`/`theme.background`
+- **Theming** - every color is a `--brents-toasts-*` CSS custom property; override via `theme:` on
+  `configure()`/a single toast, or with plain CSS on `.brents-toasts-toast`. `color`/`theme.background`
   accept any CSS `background` value including a gradient -
   `ToastColor.gradient()`/`radialGradient()`/`conicGradient()` build the string from 2+ colors.
   → [guide/theming.md](guide/theming.md)
@@ -122,7 +122,7 @@ cases, and worked examples before implementing anything non-trivial with it.
   CSS path. Not every modifier has a matching layout name - reach for `modifiers`
   directly for a tweak that isn't a named "look". Custom ones via
   `registerToastLayout(name, modifiers?)`/`registerToastModifier(name)` plus your own
-  `[data-bt-layout="name"]`/`[data-bt-modifiers~="name"]` CSS. → [guide/layouts.md](guide/layouts.md)
+  `[data-brents-toasts-layout="name"]`/`[data-brents-toasts-modifiers~="name"]` CSS. → [guide/layouts.md](guide/layouts.md)
 - **Icons** - opt-in `icon: ToastIconValue` (a built-in/registered name, `{ src, alt? }`,
   `{ class }`, a `Node`, or a renderer function) rendered between the accent bar and the message;
   nothing renders unless set, no automatic severity-derived icon. `ToastIcon.INFO | SUCCESS |
@@ -139,8 +139,11 @@ cases, and worked examples before implementing anything non-trivial with it.
 - **Config** - `configure()`/`configurePosition()` for defaults, `resetConfig()` (or the exported
   `DEFAULT_CONFIG`) to revert `configure()`, six stacking positions, `maxToasts`/`evictOldest`,
   responsive collapsing below `responsiveBreakpoint`, `gap` (default `8`px, spacing between
-  stacked toasts) and `zIndex` (default `10000`, applied as `--bt-z-index`). Scope defaults to one page/section with
-  `new Toasts()` instead of the shared singleton. `role`/`aria-live`/`aria-atomic` come from
+  stacked toasts) and `zIndex` (default `10000`, applied as `--brents-toasts-z-index`). Scope defaults to one page/section with
+  `new Toasts()` instead of the shared singleton (same-position instances share one physical
+  stack). Safe on pages you don't own (extensions, embeds): no page-level ids, everything
+  `brents-toasts-`/`--brents-toasts-`-prefixed, version-keyed `<style>` tags, no comment nodes - see
+  [Config](guide/config.md#running-on-pages-you-dont-own). `role`/`aria-live`/`aria-atomic` come from
   `ToastOptions.severity` alone (`WARNING`/`ERROR` → `alert`/`assertive`, `INFO`/`SUCCESS` →
   `status`/`polite`) - `color` is purely visual and never affects them *by default*. An unset
   `color` defaults to `configure()`'s `colors[severity]` (default bundled `ToastColor`), so
@@ -156,9 +159,9 @@ cases, and worked examples before implementing anything non-trivial with it.
   one, if it was last) instead of dropping it to `<body>` - see
   [Config](guide/config.md#severity-and-accessibility).
   `configure({ injectStyles: false })`, set before the first toast is shown anywhere on the
-  page, skips injecting the toast card's bundled look (`.bt-toast`/etc.) for a design system
+  page, skips injecting the toast card's bundled look (`.brents-toasts-toast`/etc.) for a design system
   styling it from scratch; `injectLayoutStyles: false` independently skips the bundled
-  positioning/stacking CSS (`.bt-snackbar`/`.bt-toast-container`) for a strict CSP that blocks
+  positioning/stacking CSS (`.brents-toasts-snackbar`/`.brents-toasts-toast-container`) for a strict CSP that blocks
   all runtime `<style>` injection - set both `false` and supply your own CSS in that case. All
   class names/DOM structure stay the same either way. → [guide/config.md](guide/config.md)
 - **Per-toast data** - `setToastData`/`getToastData(id)`: attach a payload so one shared button
@@ -175,6 +178,10 @@ cases, and worked examples before implementing anything non-trivial with it.
 
 ## Common mistakes to avoid
 
+- Don't write CSS/selectors against `.bt-*` classes, `--bt-*` properties, `data-bt-*` attributes
+  or `#snackbar`; those are pre-2.7 names (still in older examples and blog posts). Since 2.7
+  everything is `brents-toasts-`/`--brents-toasts-`-prefixed. Migrating existing pre-2.7 code →
+  [guide/upgrading.md](guide/upgrading.md)
 - Don't hand-roll "click to arm, click again to confirm"; use `confirmButton()`.
 - Don't rebuild `buttons`/`details` arrays by hand for one insert/remove; use
   `addToastButton`/`removeToastButton`/`addToastDetail`/`removeToastDetail`.

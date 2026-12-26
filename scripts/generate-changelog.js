@@ -171,6 +171,21 @@ function contextVersionsFor(current, prev) {
 
 const contextVersions = contextVersionsFor(parseVersion(version), parseVersion(prevTag.replace(/^v/, "")));
 
+// A release is breaking when any commit in it says so, Conventional Commits style: a "!" before
+// the subject's colon ("feat!: ...", "fix(api)!: ...") or a "BREAKING CHANGE:"/"BREAKING-CHANGE:"
+// footer. Decided from the commit messages alone - not the version number, not the model - so the
+// banner below can't be forgotten or worded away. Read from commitRecords, not commitLog, which
+// can be truncated.
+const BREAKING_SUBJECT = /^[a-z]+(\([^)]*\))?!:/i;
+const BREAKING_FOOTER = /^BREAKING[ -]CHANGE:/m;
+const breakingCommits = commitRecords.filter(
+  (c) => BREAKING_SUBJECT.test(c.body.split("\n")[0] || "") || BREAKING_FOOTER.test(c.body),
+);
+const isBreakingRelease = breakingCommits.length > 0;
+if (isBreakingRelease) {
+  console.log(`Breaking release - flagged by: ${breakingCommits.map((c) => c.shortSha).join(", ")}`);
+}
+
 let context = "";
 if (contextVersions.length > 0) {
   const sections = [];
@@ -208,6 +223,10 @@ notes, and the project's own demo site) turn plain "#123"/"@login" text into lin
 Do not include a title or version heading, just the bullet groups. Be terse - this is read by developers deciding
 whether to upgrade. Use the commit messages and issue content to understand the intent and user-facing
 framing of each change, and the diff to verify what actually shipped.${
+  isBreakingRelease
+    ? ` This release contains breaking changes. Start with a "Breaking" group listing every change that can break existing consumer code (renamed/removed API, classes, CSS custom properties, attributes, behavior), most impactful first, using commits marked "!" or carrying a "BREAKING CHANGE:" footer as the primary source. A fixed upgrade-guide notice is added above your entry automatically, so don't add one yourself.`
+    : ""
+}${
   context
     ? " This is a minor or major release, so you're also given the changelogs of earlier versions in this cycle for context, followed by the commit messages, issues, and diff for this specific release. Use that context to understand the full arc of change for this bump and write a cohesive entry including all relevant changes from the given changelogs. SO summarise all changelogs AND the changes made in this commit."
     : ""
@@ -260,7 +279,15 @@ const statsFooter = [
   `[![coverage](https://img.shields.io/codecov/c/github/brentspine/brents-toasts.svg?style=for-the-badge)](https://codecov.io/gh/brentspine/brents-toasts)`,
   `[![npm v${version}](https://img.shields.io/badge/npm-v${version}-cb3837?style=for-the-badge&logo=npm)](https://www.npmjs.com/package/brents-toasts/v/${version})`,
 ].join("\n");
-const entry = `# ${version} - ${date}\n\n<!--\n${socketBadge}\n-->\n\n${body}\n\n---\n\n<!--\n${statsFooter}\n-->\n`;
+// Deterministic, not LLM-generated, for the same reason as the stats footer: every breaking
+// release (see isBreakingRelease) gets this notice, worded the same way. An absolute URL because GitHub release notes don't
+// resolve repo-relative links.
+const upgradeGuideUrl =
+  owner && repo ? `https://github.com/${owner}/${repo}/blob/main/docs/guide/upgrading.md` : "../guide/upgrading.md";
+const breakingBanner = isBreakingRelease
+  ? `> **⚠️ Breaking release.** ${version} contains changes that can break existing code. Read the [upgrade guide](${upgradeGuideUrl}) before upgrading${prevTag ? ` from ${prevTag.replace(/^v/, "")}` : ""}.\n\n`
+  : "";
+const entry = `# ${version} - ${date}\n\n${breakingBanner}<!--\n${socketBadge}\n-->\n\n${body}\n\n---\n\n<!--\n${statsFooter}\n-->\n`;
 
 mkdirSync("docs/changelogs", { recursive: true });
 writeFileSync(`docs/changelogs/${version}.md`, entry);

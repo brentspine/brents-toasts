@@ -8,7 +8,7 @@
   `layout` - without needing a named layout at all. Toasts.ts stamps the
   union of a toast's own `modifiers` option and whatever its active
   `layout` implies as a single space-separated
-  `data-bt-modifiers="name1 name2"` attribute on `.bt-toast`, and every
+  `data-brents-toasts-modifiers="name1 name2"` attribute on `.brents-toasts-toast`, and every
   actual rule lives in plain CSS keyed off that attribute via the `~=`
   ("contains this whitespace-separated token") selector (toasts.css for
   built-ins, a consumer's own stylesheet for a custom one) - the same "or
@@ -28,23 +28,23 @@
   nothing stops passing two conflicting plain CSS classes - document it,
   don't contort the API to prevent it.
 
-  `icon-left`/`icon-disabled` control `.bt-toast-icon` (see ToastIcon.ts/
+  `icon-left`/`icon-disabled` control `.brents-toasts-toast-icon` (see ToastIcon.ts/
   ToastRender.ts's applyIcon) and, per the same "modifiers carry no JS
   behavior" rule, only ever touch that element's own rules - never another
   modifier's. `icon-left` pins the icon to its default leading position
   (already where it renders with no modifiers active) so it stays there
-  even under modifiers that reorder `.bt-toast-row`'s other children via
+  even under modifiers that reorder `.brents-toasts-toast-row`'s other children via
   `order` (`close-pinned-right`). `icon-disabled` force-hides it regardless
   of whatever `ToastOptions.icon`/`configure()`'s `icon` says - the same
   "hide via CSS regardless of the JS option" role `close-hidden` already
   plays for `closable`. TODO: further icon placements (`icon-right`,
   `icon-top`, replacing the accent bar entirely) are deliberately not
   implemented yet - they'd need to edit `accent-top`/`close-corner`'s own
-  existing rules rather than only adding new `.bt-toast-icon`-scoped ones,
+  existing rules rather than only adding new `.brents-toasts-toast-icon`-scoped ones,
   which is a bigger change than this pass intentionally scoped down to.
 
   `icon-pop`/`icon-bounce` are entrance-animation variants for
-  `.bt-toast-icon`, same "only touch that element's own rules" scoping as
+  `.brents-toasts-toast-icon`, same "only touch that element's own rules" scoping as
   `icon-left`/`icon-disabled` above - a plain CSS `@keyframes` animation
   that plays once whenever the icon element is (re)created (initial
   `showToast`, or an `updateToast({ icon })` that changes it - both go
@@ -52,8 +52,8 @@
   replays naturally with no JS involvement). Opt-in and mutually exclusive
   in effect (both animate the same element on mount) - pick one, not both.
   Composes cleanly with `ToastIcon.SPINNER`: the spin keyframes target the
-  spinner's own inner `<svg>` (`bt-toast-icon-spin`), not the
-  `.bt-toast-icon` wrapper these animate, so a spinner can pop/bounce in
+  spinner's own inner `<svg>` (`brents-toasts-toast-icon-spin`), not the
+  `.brents-toasts-toast-icon` wrapper these animate, so a spinner can pop/bounce in
   and then spin continuously without the two animations conflicting.
 */
 
@@ -82,9 +82,9 @@ const registry = new Set<string>(Object.values(ToastModifier));
 
 /**
  * Registers `name` as a known modifier so it no longer gets dropped (with a
- * warning) from `data-bt-modifiers`. Like `registerToastLayout`, there's no
+ * warning) from `data-brents-toasts-modifiers`. Like `registerToastLayout`, there's no
  * behavior to register here beyond the name itself - write your own CSS
- * keyed off `[data-bt-modifiers~="name"]` (see `docs/guide/layouts.md`).
+ * keyed off `[data-brents-toasts-modifiers~="name"]` (see `docs/guide/layouts.md`).
  */
 export function registerToastModifier(name: string): void {
     registry.add(name);

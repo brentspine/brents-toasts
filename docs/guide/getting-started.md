@@ -160,3 +160,4 @@ is never affected by `allowHtml`.
 - [Localization](localization.md)
 - [Toast state](state.md): a fresh snapshot of a toast's resolved options, timer, and in-flight state
 - [ToastBuilder reference](builder-reference.md): every builder method
+- [Upgrading](upgrading.md): what to change in your code for a breaking release

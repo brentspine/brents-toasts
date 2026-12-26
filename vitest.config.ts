@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
+import { minifyCss } from './scripts/minify-css.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'));
 
@@ -10,7 +11,7 @@ function css() {
         name: 'css-to-string',
         transform(code: string, id: string) {
             if (!id.endsWith('.css')) return null;
-            return { code: `export default ${JSON.stringify(code)};`, map: null };
+            return { code: `export default ${JSON.stringify(minifyCss(code))};`, map: null };
         }
     };
 }

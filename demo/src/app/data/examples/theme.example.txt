@@ -7,5 +7,5 @@ new ToastBuilder("Custom themed toast")
     actionColor: "#d9b8ff",
     closeIcon: "#f3e9ff",
   })
-  .withDetails(["Every color here - including the close icon - is a --bt-* CSS custom property, overridable individually"])
+  .withDetails(["Every color here - including the close icon - is a --brents-toasts-* CSS custom property, overridable individually"])
   .show();

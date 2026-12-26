@@ -6,7 +6,7 @@ import { PLAYGROUND_STORAGE_KEY } from './run-code';
 
 describe('RunnableCodeBlock', () => {
   afterEach(() => {
-    document.querySelectorAll('.bt-toast').forEach((el) => el.remove());
+    document.querySelectorAll('.brents-toasts-toast').forEach((el) => el.remove());
     localStorage.removeItem(PLAYGROUND_STORAGE_KEY);
   });
 
@@ -30,7 +30,7 @@ describe('RunnableCodeBlock', () => {
   it('Run executes the snippet against the real library', async () => {
     const fixture = await render("toasts.showToast('Hi', { duration: 0 });");
     fixture.componentInstance.run();
-    expect(document.querySelector('.bt-toast')).not.toBeNull();
+    expect(document.querySelector('.brents-toasts-toast')).not.toBeNull();
   });
 
   it('Run surfaces a thrown error instead of the app crashing', async () => {

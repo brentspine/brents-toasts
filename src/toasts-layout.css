@@ -9,21 +9,21 @@
    that case the rules below are exactly what a from-scratch stylesheet
    needs to reproduce for toasts to render as fixed, stacked notifications
    at all. */
-.bt-snackbar {
+.brents-toasts-snackbar {
     position: fixed;
     box-sizing: border-box;
     left: 0;
     right: 0;
     padding: 0 20px;
-    z-index: var(--bt-z-index, 10000);
+    z-index: var(--brents-toasts-z-index, 10000);
     display: flex;
     flex-direction: column;
     align-items: center;
-    --font-size: 14px;
+    --brents-toasts-font-size: 14px;
 }
-.bt-snackbar[data-position$="-left"] { align-items: flex-start; }
-.bt-snackbar[data-position$="-right"] { align-items: flex-end; }
-.bt-toast-container {
+.brents-toasts-snackbar[data-position$="-left"] { align-items: flex-start; }
+.brents-toasts-snackbar[data-position$="-right"] { align-items: flex-end; }
+.brents-toasts-toast-container {
     display: flex;
     flex-direction: column;
     align-items: center;

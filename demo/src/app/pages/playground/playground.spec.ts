@@ -391,7 +391,7 @@ describe('Playground', () => {
 
     component.deleteSnippet(snippet);
     const findButton = (label: string) =>
-      Array.from(document.querySelectorAll<HTMLButtonElement>('.bt-toast-actions button')).find(
+      Array.from(document.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-actions button')).find(
         (b) => b.textContent === label,
       );
     findButton('Delete')!.click();
