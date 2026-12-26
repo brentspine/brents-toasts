@@ -8,7 +8,7 @@
   `registerToastAnimation`.
 
   `containerTransition` is the key piece: it's applied once, inline, to the
-  toast's own `.bt-toast-container` at creation, and stays there for the
+  toast's own `.brents-toasts-toast-container` at creation, and stays there for the
   toast's whole lifetime - this is what governs the toast's own
   entrance/exit, and any later reflow triggered by *its own* resize (e.g.
   a details toggle growing it).
@@ -38,7 +38,7 @@ export const ToastAnimation = {
 export type ToastAnimationValue = typeof ToastAnimation[keyof typeof ToastAnimation] | (string & {});
 
 export interface ToastAnimationHookContext {
-    /** The toast's outer positioned element (`.bt-toast-container`) - safe to read/set styles on directly. */
+    /** The toast's outer positioned element (`.brents-toasts-toast-container`) - safe to read/set styles on directly. */
     container: HTMLElement;
     /** Which viewport edge this toast's position anchors to - see `POSITION_EDGE` in `ToastPosition.ts`. */
     edge: 'top' | 'bottom';
@@ -46,7 +46,7 @@ export interface ToastAnimationHookContext {
 
 export interface ToastAnimationDefinition {
     /**
-     * Applied once, inline, to `.bt-toast-container` at creation. Governs
+     * Applied once, inline, to `.brents-toasts-toast-container` at creation. Governs
      * the transition speed for `enterFrom` -> `enterTo`, this toast's own
      * exit, and any reflow caused by this toast's own resize. It's also
      * used (passed through as `causingTransition`) to govern how OTHER

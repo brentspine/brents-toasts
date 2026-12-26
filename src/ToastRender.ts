@@ -39,14 +39,14 @@ export interface ResolvedProgress {
 // guess severity, so a custom `color` can never silently gain or lose
 // accessibility semantics.
 export function applyColor(toastClose: HTMLElement, toast: HTMLElement, color: string, severity: ToastSeverityValue, theme?: ToastTheme): void {
-    toastClose.style.setProperty('--data-background', color);
+    toastClose.style.setProperty('--brents-toasts-color', color);
     // Also set on `toast` (the root), not just `toastClose` - makes the color
-    // available to layout CSS keyed off `.bt-toast` itself (see the
+    // available to layout CSS keyed off `.brents-toasts-toast` itself (see the
     // persistent-close-right layout in toasts.css, which paints the whole
     // card from this instead of just the accent bar). Setting it on both
     // elements rather than relying on inheritance from `toast` alone keeps
-    // `.bt-toast-close`'s own inline value exactly as before.
-    toast.style.setProperty('--data-background', color);
+    // `.brents-toasts-toast-close`'s own inline value exactly as before.
+    toast.style.setProperty('--brents-toasts-color', color);
     const role = SEVERITY_ROLE[severity];
     toast.setAttribute('role', role);
     toast.setAttribute('aria-live', role === 'alert' ? 'assertive' : 'polite');
@@ -58,7 +58,7 @@ export function applyColor(toastClose: HTMLElement, toast: HTMLElement, color: s
     // Always set explicitly (never left to plain CSS) - this is the one
     // theme field whose whole point is computing something CSS can't:
     // contrast against the toast's own (possibly per-toast) `color`.
-    toastClose.style.setProperty('--bt-close-icon', theme?.closeIcon ?? autoCloseIconColor(color));
+    toastClose.style.setProperty('--brents-toasts-close-icon', theme?.closeIcon ?? autoCloseIconColor(color));
 }
 
 // Shared by Toasts.showToast and Toasts.updateToast - (re)builds the
@@ -66,17 +66,17 @@ export function applyColor(toastClose: HTMLElement, toast: HTMLElement, color: s
 // appearing/disappearing between calls, and `titleMode` switching between a
 // stacked title (its own line, above the message - the default) and an
 // inline one (a bold lead-in on the message's own line). 'stacked' keeps the
-// exact DOM shape this had before `titleMode` existed - a `.bt-toast-title`
-// sibling before `.bt-toast-message` - so it's a strict superset, not a
+// exact DOM shape this had before `titleMode` existed - a `.brents-toasts-toast-title`
+// sibling before `.brents-toasts-toast-message` - so it's a strict superset, not a
 // behavior change, for anyone not using `titleMode`.
 export function applyContent(toastContent: HTMLElement, message: string | Node, opts: { title?: string; allowHtml: boolean; allowLineBreaks: boolean; titleMode?: 'inline' | 'stacked' }): void {
     const inline = opts.titleMode === 'inline' && !!opts.title;
 
-    let toastTitle = toastContent.querySelector<HTMLElement>('.bt-toast-title');
+    let toastTitle = toastContent.querySelector<HTMLElement>('.brents-toasts-toast-title');
     if (opts.title && !inline) {
         if (!toastTitle) {
             toastTitle = document.createElement('div');
-            toastTitle.className = 'bt-toast-title';
+            toastTitle.className = 'brents-toasts-toast-title';
             toastContent.insertBefore(toastTitle, toastContent.firstChild);
         }
         toastTitle.replaceChildren();
@@ -89,10 +89,10 @@ export function applyContent(toastContent: HTMLElement, message: string | Node, 
         toastTitle.remove();
     }
 
-    let toastMessage = toastContent.querySelector<HTMLElement>('.bt-toast-message');
+    let toastMessage = toastContent.querySelector<HTMLElement>('.brents-toasts-toast-message');
     if (!toastMessage) {
         toastMessage = document.createElement('div');
-        toastMessage.className = 'bt-toast-message';
+        toastMessage.className = 'brents-toasts-toast-message';
         toastContent.appendChild(toastMessage);
     }
     toastMessage.replaceChildren();
@@ -102,7 +102,7 @@ export function applyContent(toastContent: HTMLElement, message: string | Node, 
         // rendered as a bold lead-in sharing the message's line instead of
         // a block of its own.
         const inlineTitle = document.createElement('b');
-        inlineTitle.className = 'bt-toast-title bt-toast-title-inline';
+        inlineTitle.className = 'brents-toasts-toast-title brents-toasts-toast-title-inline';
         renderTextWithBreaks(inlineTitle, opts.title!, opts.allowLineBreaks);
         toastMessage.appendChild(inlineTitle);
         toastMessage.appendChild(document.createTextNode(' '));
@@ -152,7 +152,7 @@ function renderIconSource(el: HTMLElement, source: ToastIconSource): void {
 }
 
 // Shared by Toasts.showToast and Toasts.updateToast - fully rebuilds
-// `.bt-toast-icon` from scratch (same full-rebuild-not-diff approach as
+// `.brents-toasts-toast-icon` from scratch (same full-rebuild-not-diff approach as
 // applyProgress/renderActions), inserting it right before `insertBefore`
 // (toastContent) so DOM/flex order is close -> icon -> content, i.e. "icon
 // left of the message" by default with no modifier needed. `icon` is already
@@ -160,10 +160,10 @@ function renderIconSource(el: HTMLElement, source: ToastIconSource): void {
 // Purely decorative (aria-hidden) - role/aria-live come from severity alone,
 // same rule the close glyph already follows.
 export function applyIcon(toastRow: HTMLElement, insertBefore: HTMLElement, icon: ToastIconSource | undefined): void {
-    toastRow.querySelector('.bt-toast-icon')?.remove();
+    toastRow.querySelector('.brents-toasts-toast-icon')?.remove();
     if (!icon) return;
     const el = document.createElement('span');
-    el.className = 'bt-toast-icon';
+    el.className = 'brents-toasts-toast-icon';
     el.setAttribute('aria-hidden', 'true');
     renderIconSource(el, icon);
     toastRow.insertBefore(el, insertBefore);
@@ -177,7 +177,7 @@ export function setProgressAriaValue(wrap: HTMLElement, fraction: number): void 
 }
 
 // Shared by Toasts.showToast and Toasts.updateToast - fully rebuilds
-// `.bt-toast-progress` from scratch (same full-rebuild-not-diff approach as
+// `.brents-toasts-toast-progress` from scratch (same full-rebuild-not-diff approach as
 // renderActions). Purely structural - never touches transform/transition;
 // Toasts._syncProgressBar (called immediately after, at every call site)
 // owns what value/animation is currently showing. Returns the resolved
@@ -189,7 +189,7 @@ export function applyProgress(
     toastColor: string,
     t: ToastTranslations
 ): ResolvedProgress | undefined {
-    toast.querySelector('.bt-toast-progress')?.remove();
+    toast.querySelector('.brents-toasts-toast-progress')?.remove();
     if (!progress) return undefined;
 
     const p = progress === true ? {} : progress;
@@ -205,7 +205,7 @@ export function applyProgress(
     };
 
     const wrap = document.createElement('div');
-    wrap.className = 'bt-toast-progress';
+    wrap.className = 'brents-toasts-toast-progress';
     wrap.dataset.position = cfg.position;
     wrap.style.height = `${cfg.height}px`;
     wrap.style.background = cfg.trackColor;
@@ -216,7 +216,7 @@ export function applyProgress(
     wrap.setAttribute('aria-label', cfg.label);
 
     const fill = document.createElement('div');
-    fill.className = 'bt-toast-progress-fill';
+    fill.className = 'brents-toasts-toast-progress-fill';
     fill.dataset.origin = cfg.origin;
     fill.style.background = cfg.color;
     fill.style.transition = 'none';
@@ -238,7 +238,7 @@ interface RenderActionsOptions {
 }
 
 // Shared by Toasts.showToast and Toasts.updateToast - fully rebuilds the
-// `.bt-toast-actions` (buttons + details-toggle) and `.bt-toast-details`
+// `.brents-toasts-toast-actions` (buttons + details-toggle) and `.brents-toasts-toast-details`
 // subtrees from `opts`, rather than diffing against whatever's currently
 // rendered. Toasts are small, so a full rebuild is cheap and keeps this the
 // single place that knows how buttons/details/the toggle button relate to
@@ -253,14 +253,14 @@ export function renderActions(
     t: ToastTranslations,
     onDetailsOpen: (id: string) => void
 ): void {
-    toastRow.querySelector('.bt-toast-actions')?.remove();
-    toast.querySelector('.bt-toast-details')?.remove();
+    toastRow.querySelector('.brents-toasts-toast-actions')?.remove();
+    toast.querySelector('.brents-toasts-toast-details')?.remove();
 
     let toastActions: HTMLDivElement | undefined;
     const ensureActions = (): HTMLDivElement => {
         if (!toastActions) {
             toastActions = document.createElement('div');
-            toastActions.className = 'bt-toast-actions';
+            toastActions.className = 'brents-toasts-toast-actions';
         }
         return toastActions;
     };
@@ -274,31 +274,31 @@ export function renderActions(
     let detailsEl: HTMLDivElement | undefined;
     if (opts.details && opts.details.length) {
         detailsEl = document.createElement('div');
-        detailsEl.className = 'bt-toast-details';
+        detailsEl.className = 'brents-toasts-toast-details';
         detailsEl.id = `${id}-details`;
 
         opts.details.forEach((raw) => {
             const item: ToastDetailItem = typeof raw === 'string' ? { value: raw } : raw;
             const row = document.createElement('div');
-            row.className = 'bt-toast-detail-item';
+            row.className = 'brents-toasts-toast-detail-item';
 
             const text = document.createElement('span');
-            text.className = 'bt-toast-detail-text';
+            text.className = 'brents-toasts-toast-detail-text';
             if (item.label) {
                 const label = document.createElement('span');
-                label.className = 'bt-toast-detail-label';
+                label.className = 'brents-toasts-toast-detail-label';
                 renderTextWithBreaks(label, item.label, opts.allowLineBreaks);
                 text.appendChild(label);
             }
             const value = document.createElement('span');
-            value.className = 'bt-toast-detail-value';
+            value.className = 'brents-toasts-toast-detail-value';
             renderTextWithBreaks(value, item.value, opts.allowLineBreaks);
             text.appendChild(value);
             row.appendChild(text);
 
             if (item.buttons && item.buttons.length) {
                 item.buttons.forEach((btn) => {
-                    row.appendChild(renderToastButton(btn, id, opts.allowLineBreaks, 'bt-toast-detail-action'));
+                    row.appendChild(renderToastButton(btn, id, opts.allowLineBreaks, 'brents-toasts-toast-detail-action'));
                 });
             }
 
@@ -309,7 +309,7 @@ export function renderActions(
         const detailsHideLabel = opts.detailsHideLabel ?? t.hideDetails;
         let toggleBtn: HTMLButtonElement;
         toggleBtn = createActionButton(detailsLabel, () => {
-            const isOpen = detailsEl!.classList.toggle('bt-open');
+            const isOpen = detailsEl!.classList.toggle('brents-toasts-open');
             toggleBtn.replaceChildren();
             renderTextWithBreaks(toggleBtn, isOpen ? detailsHideLabel : detailsLabel, opts.allowLineBreaks);
             toggleBtn.setAttribute('aria-expanded', String(isOpen));

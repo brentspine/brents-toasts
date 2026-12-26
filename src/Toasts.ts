@@ -261,8 +261,8 @@ export interface ToastsConfig {
     /** Library-wide default for `promise()`'s `timeout` - see there. `0` disables the timeout. Default `0`. */
     promiseTimeout: number;
     /** Whether the library injects its bundled toast-card CSS (colors, borders, spacing, modifier looks -
-     *  everything under `.bt-toast`) into `<head>` on first use. Default `true`. Set `false` for a design
-     *  system that wants to style `.bt-toast`/`.bt-toast-row`/`.bt-toast-details`/etc. from scratch rather
+     *  everything under `.brents-toasts-toast`) into `<head>` on first use. Default `true`. Set `false` for a design
+     *  system that wants to style `.brents-toasts-toast`/`.brents-toasts-toast-row`/`.brents-toasts-toast-details`/etc. from scratch rather
      *  than fighting specificity against the bundled sheet - those class names are the public styling
      *  surface either way. This does NOT affect `injectLayoutStyles` (positioning/stacking) - the two are
      *  independent so you can opt out of just the look and keep working positioning/stacking for free; set
@@ -270,16 +270,16 @@ export interface ToastsConfig {
      *  need to supply equivalent positioning CSS yourself in that case - see toasts-layout.css/"Headless /
      *  unstyled mode" in docs/guide/config.md). Only has an effect if set (via the constructor-time default
      *  or an early `configure()` call) before the *first* `showToast()` across *any* `Toasts` instance on
-     *  the page - the injected `<style id="toasts-styles">` is a single document-wide resource, not one per
+     *  the page - the injected `<style data-brents-toasts-styles="styles">` is a single document-wide resource, not one per
      *  instance, so once it's been injected by any instance, a later `configure({ injectStyles: false })` on
      *  a different instance can't retroactively remove it. */
     injectStyles: boolean;
-    /** Whether the library injects its bundled positioning/stacking CSS (`.bt-snackbar`/`.bt-toast-container`
+    /** Whether the library injects its bundled positioning/stacking CSS (`.brents-toasts-snackbar`/`.brents-toasts-toast-container`
      *  - fixed positioning, z-index, the flex layout that anchors toasts to their configured edge and stacks
      *  them without overlapping) into `<head>` on first use. Default `true`. Independent of `injectStyles`
      *  (the toast card's own look) - see there for why they're split and the same "only has an effect if set
      *  before the first `showToast()` anywhere on the page" caveat, which applies here identically (own
-     *  document-wide `<style id="toasts-layout-styles">` tag). Setting this `false` without supplying
+     *  document-wide `<style data-brents-toasts-styles="layout">` tag). Setting this `false` without supplying
      *  equivalent CSS of your own means toasts render in normal document flow instead of as fixed, stacked
      *  notifications - only do this if you're prepared to reproduce toasts-layout.css's rules yourself. */
     injectLayoutStyles: boolean;
@@ -309,9 +309,9 @@ export interface ToastsConfig {
      *  top of each toast's own rendered height. Default `8`. A negative or `NaN` value is invalid -
      *  warns once and falls back to the previous default. */
     gap: number;
-    /** `z-index` of every snackbar (`.bt-snackbar`), applied as the `--bt-z-index` CSS custom
+    /** `z-index` of every snackbar (`.brents-toasts-snackbar`), applied as the `--brents-toasts-z-index` CSS custom
      *  property (same inline-override-over-stylesheet-default pattern as `ToastTheme`) so plain CSS
-     *  targeting `.bt-snackbar` still works. Re-applied to already-rendered snackbars on every
+     *  targeting `.brents-toasts-snackbar` still works. Re-applied to already-rendered snackbars on every
      *  `configure()` call, not just at creation - same "refreshed live" treatment the snackbar's
      *  `aria-label` gets for `locale`. Default `10000`. Shared across every same-position `Toasts`
      *  instance the same way the physical snackbar itself is - whichever instance's `configure()`
@@ -536,7 +536,7 @@ export type PositionConfig = Partial<Pick<ToastsConfig, 'maxToasts' | 'evictOlde
 
 // Shared across every `Toasts` instance, not per-instance - same-position
 // instances (BOTTOM_CENTER by default) render into one physical snackbar
-// (see `_getSnackbar`'s literal `id="snackbar"` reuse), so ownership and
+// (see `_getSnackbar`), so ownership and
 // creation order have to be comparable across instances, not just within
 // one, or `removeToast`/eviction can act on a toast in ways the instance
 // that actually created it never agreed to (wrong onClose/timer/animation,
@@ -547,6 +547,17 @@ const toastOwners = new WeakMap<HTMLElement, Toasts>();
 // position 0 is no longer reliably "the oldest toast" for eviction.
 const toastSeq = new WeakMap<HTMLElement, number>();
 let seqCounter = 0;
+
+// The on-screen root and its per-position snackbars are shared by every
+// `Toasts` instance in this copy of the library, so same-position instances
+// stack into one physical container instead of overlapping each other.
+// Shared in module memory rather than found again via a page-level id (the
+// old `id="snackbar"` lookup, removed in #164), so it never collides with
+// host-page markup - and a second, separate copy of the library on the same
+// page keeps its own containers. An entry that's no longer connected (a
+// framework or test wiping `document.body`) is treated as absent and rebuilt.
+let sharedRoot: HTMLElement | null = null;
+const sharedSnackbars = new Map<ToastPositionValue, HTMLElement>();
 
 export class Toasts {
     // A single page-wide resize listener (bound once from `_init`, regardless
@@ -568,8 +579,8 @@ export class Toasts {
         if (Toasts._resizeRaf !== null) return;
         Toasts._resizeRaf = requestAnimationFrame(() => {
             Toasts._resizeRaf = null;
-            document.querySelectorAll<HTMLElement>('.bt-toast-container').forEach((el) => {
-                if (el.classList.contains('bt-hiding')) return;
+            document.querySelectorAll<HTMLElement>('.brents-toasts-toast-container').forEach((el) => {
+                if (el.classList.contains('brents-toasts-hiding')) return;
                 toastOwners.get(el)?._reconcilePosition(el);
             });
         });
@@ -586,18 +597,18 @@ export class Toasts {
 
     private static _handleVisibilityChange(): void {
         Toasts._pageHidden = document.hidden;
-        document.querySelectorAll<HTMLElement>('.bt-toast-container').forEach((el) => {
-            if (el.classList.contains('bt-hiding')) return;
+        document.querySelectorAll<HTMLElement>('.brents-toasts-toast-container').forEach((el) => {
+            if (el.classList.contains('brents-toasts-hiding')) return;
             toastOwners.get(el)?._syncPauseState(el, el.id);
         });
     }
 
     public config: ToastsConfig;
+    /** Per-position snackbar containers. Shared by every `Toasts` instance (the same `Map` object), so same-position instances render into one physical stack. */
     public snackbars: Map<ToastPositionValue, HTMLElement>;
     /** Per-position `maxToasts`/`evictOldest` overrides set via `configurePosition()`. A position absent here (or a key left `undefined` within its entry) falls back to `config`. */
     public positionConfig: Map<ToastPositionValue, PositionConfig>;
     private _initialized: boolean;
-    private _root: HTMLElement | null;
     private _warned: Set<string>;
     private _onCloseCallbacks: WeakMap<HTMLElement, (reason: ToastCloseReason) => void>;
     private _resizeObservers: WeakMap<HTMLElement, ResizeObserver>;
@@ -651,8 +662,7 @@ export class Toasts {
 
     constructor() {
         this._initialized = false;
-        this._root = null;
-        this.snackbars = new Map();
+        this.snackbars = sharedSnackbars;
         this.positionConfig = new Map();
         this.config = { ...DEFAULT_CONFIG };
         this._warned = new Set();
@@ -851,7 +861,7 @@ export class Toasts {
         const evictOldest = positionOverride?.evictOldest ?? this.config.evictOldest;
 
         const activeToasts = Array.from(snackbar.children).filter(
-            t => !t.classList.contains('bt-hiding')
+            t => !t.classList.contains('brents-toasts-hiding')
         );
         if (activeToasts.length >= maxToasts && evictOldest) {
             // Oldest by creation order, not DOM position 0 - a `reverseOrder`
@@ -870,7 +880,7 @@ export class Toasts {
         }
 
         const toastContainer = document.createElement('div');
-        toastContainer.className = 'bt-toast-container';
+        toastContainer.className = 'brents-toasts-toast-container';
         // `containerTransition` is deliberately NOT assigned here yet - see
         // the `enterFrom`/reflow/transition-assignment sequence below for why.
         toastContainer.id = id;
@@ -883,7 +893,7 @@ export class Toasts {
         this._shownAt.set(toastContainer, Date.now());
 
         const toast = document.createElement('div');
-        toast.className = 'bt-toast';
+        toast.className = 'brents-toasts-toast';
         this._applyLayoutAttrs(toast, opts.layout, opts.modifiers);
 
         // Everything that dismisses the toast on click/Enter/Space lives on
@@ -891,13 +901,13 @@ export class Toasts {
         // sibling of this row, not a descendant) is structurally outside the
         // dismiss listener's reach and can never trigger it.
         const toastRow = document.createElement('div');
-        toastRow.className = 'bt-toast-row';
+        toastRow.className = 'brents-toasts-toast-row';
         this._applyClosableAttrs(toastRow, opts.closable, opts.dismissOnClick, t);
 
         const toastClose = document.createElement('div');
-        toastClose.className = 'bt-toast-close';
+        toastClose.className = 'brents-toasts-toast-close';
         const closeSpan = document.createElement('span');
-        closeSpan.innerHTML = '&times;';
+        closeSpan.textContent = '\u00d7';
         // Purely a visual glyph - the row itself already carries the accessible
         // name/role for the dismiss action (see `_applyClosableAttrs`), so this
         // would otherwise just be redundant, unlabeled noise to a screen reader.
@@ -906,20 +916,20 @@ export class Toasts {
         applyColor(toastClose, toast, opts.color, opts.severity, opts.theme);
 
         const toastContent = document.createElement('div');
-        toastContent.className = 'bt-toast-content';
+        toastContent.className = 'brents-toasts-toast-content';
         applyContent(toastContent, message, opts);
 
         toastRow.appendChild(toastClose);
         toastRow.appendChild(toastContent);
         // Must run after toastContent is appended - insertBefore's reference node has to
-        // already be a child of toastRow. Inserts .bt-toast-icon (if any) right before it,
+        // already be a child of toastRow. Inserts .brents-toasts-toast-icon (if any) right before it,
         // giving DOM/flex order close -> icon -> content with no modifier needed.
         applyIcon(toastRow, toastContent, this._resolveIcon(opts.icon));
         toast.appendChild(toastRow);
         renderActions(toastRow, toast, opts, id, t, (toastId) => this.resetToastTimer(toastId));
         this._setProgressConfig(toastContainer, applyProgress(toast, opts.progress, opts.color, t));
         toastContainer.appendChild(toast);
-        // Must run after the append above - `_syncProgressBar` looks up `.bt-toast-progress`
+        // Must run after the append above - `_syncProgressBar` looks up `.brents-toasts-toast-progress`
         // via `toastContainer.querySelector`, which can't find it while it's still only a
         // child of the (not yet attached) `toast`. For 'fill'/'drain' this call is still a
         // no-op either way (no `_timers` entry yet → starts hidden, same as the comment used
@@ -1077,7 +1087,7 @@ export class Toasts {
     removeToast(id: string, reason: ToastCloseReason = 'programmatic'): void {
         const toastContainer = document.getElementById(id);
         if (!toastContainer) return;
-        if (toastContainer.classList.contains('bt-hiding')) return;
+        if (toastContainer.classList.contains('brents-toasts-hiding')) return;
         // A same-position instance (BOTTOM_CENTER by default) can share a
         // physical snackbar with other Toasts instances, so `id` may belong
         // to a toast this instance never created - delegate to whichever
@@ -1142,7 +1152,7 @@ export class Toasts {
         const animationDef = this._toastAnimations.get(toastContainer) ?? getToastAnimation(ToastAnimation.SLIDE)!;
         const edge = parent ? edgeFor(parent) : 'bottom';
 
-        toastContainer.classList.add('bt-hiding');
+        toastContainer.classList.add('brents-toasts-hiding');
         animationDef.exit({ container: toastContainer, edge });
         // Reposition the remaining toasts now, in parallel with the exit
         // animation, instead of waiting for this one to finish disappearing.
@@ -1191,10 +1201,10 @@ export class Toasts {
         const prev = this._toastState.get(toastContainer);
         if (!prev) return;
 
-        const toast = toastContainer.querySelector<HTMLElement>('.bt-toast');
-        const toastRow = toastContainer.querySelector<HTMLElement>('.bt-toast-row');
-        const toastClose = toastContainer.querySelector<HTMLElement>('.bt-toast-close');
-        const toastContent = toastContainer.querySelector<HTMLElement>('.bt-toast-content');
+        const toast = toastContainer.querySelector<HTMLElement>('.brents-toasts-toast');
+        const toastRow = toastContainer.querySelector<HTMLElement>('.brents-toasts-toast-row');
+        const toastClose = toastContainer.querySelector<HTMLElement>('.brents-toasts-toast-close');
+        const toastContent = toastContainer.querySelector<HTMLElement>('.brents-toasts-toast-content');
         if (!toast || !toastRow || !toastClose || !toastContent) return;
 
         const state: ToastState = { ...prev, ...update };
@@ -1242,7 +1252,7 @@ export class Toasts {
                 const p = state.progress === true || !state.progress ? undefined : state.progress;
                 if (cfg && p?.color === undefined) {
                     cfg.color = state.color;
-                    const fill = toastContainer.querySelector<HTMLElement>('.bt-toast-progress-fill');
+                    const fill = toastContainer.querySelector<HTMLElement>('.brents-toasts-toast-progress-fill');
                     if (fill) fill.style.background = cfg.color;
                 }
             }
@@ -1300,7 +1310,7 @@ export class Toasts {
         if (!toastContainer) return;
         const owner = this._ownerOf(toastContainer);
         if (owner !== this) return owner.playToastTransition(id, transition);
-        const toast = toastContainer.querySelector<HTMLElement>('.bt-toast');
+        const toast = toastContainer.querySelector<HTMLElement>('.brents-toasts-toast');
         if (!toast) return;
         const transitionDef = getToastTransition(this._resolveTransition(transition))!;
         this._recordTransition(toastContainer, transitionDef);
@@ -1519,13 +1529,13 @@ export class Toasts {
         const state = this._toastState.get(el);
         if (!state) return null;
 
-        const detailsOpen = el.querySelector('.bt-toast-details')?.classList.contains('bt-open') ?? false;
+        const detailsOpen = el.querySelector('.brents-toasts-toast-details')?.classList.contains('brents-toasts-open') ?? false;
 
         const transition = this._transitionState.get(el);
         const transitioning = transition !== undefined && Date.now() - transition.startedAt < transition.durationMs;
 
         let inStepAction = false;
-        el.querySelectorAll<HTMLButtonElement>('.bt-toast-action').forEach((btn) => {
+        el.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-action').forEach((btn) => {
             if (isStepButtonActive(btn)) inStepAction = true;
         });
 
@@ -1725,7 +1735,7 @@ export class Toasts {
                             if (pendingMessage === undefined) {
                                 // Disable every action on the toast (not just this button)
                                 // while onConfirm is pending, so "No" can't race a running confirm.
-                                (event.currentTarget as HTMLButtonElement).closest<HTMLElement>('.bt-toast-actions')
+                                (event.currentTarget as HTMLButtonElement).closest<HTMLElement>('.brents-toasts-toast-actions')
                                     ?.querySelectorAll('button')
                                     .forEach((b) => { b.disabled = true; });
                             }
@@ -1858,7 +1868,7 @@ export class Toasts {
      * still delegates each toast to its real owning instance either way.
      */
     removeAllToasts(): void {
-        document.querySelectorAll<HTMLElement>('.bt-snackbar').forEach(snackbar => {
+        document.querySelectorAll<HTMLElement>('.brents-toasts-snackbar').forEach(snackbar => {
             Array.from(snackbar.children).forEach(child => this.removeToast(child.id));
         });
     }
@@ -1871,7 +1881,7 @@ export class Toasts {
      * by a different page-scoped `Toasts` instance sharing a physical snackbar.
      */
     clearBySource(source: string): void {
-        document.querySelectorAll<HTMLElement>('.bt-snackbar').forEach(snackbar => {
+        document.querySelectorAll<HTMLElement>('.brents-toasts-snackbar').forEach(snackbar => {
             Array.from(snackbar.children).forEach(child => {
                 if (this._getState(child.id)?.source === source) this.removeToast(child.id);
             });
@@ -1881,21 +1891,21 @@ export class Toasts {
     /**
      * Returns the ids of every currently-visible toast (not yet exiting) across all snackbars -
      * or just those at `position` when given. Follows the same DOM-querying approach as
-     * `removeAllToasts`/`clearBySource` (queries `.bt-snackbar` nodes directly rather than
+     * `removeAllToasts`/`clearBySource` (queries `.brents-toasts-snackbar` nodes directly rather than
      * iterating `this.snackbars`), so it also sees toasts created by a different same-position
      * `Toasts` instance sharing a physical snackbar.
      *
-     * Excludes containers with the `bt-hiding` class (exit-animating toasts that are on their
+     * Excludes containers with the `brents-toasts-hiding` class (exit-animating toasts that are on their
      * way out but not yet removed from the DOM). Pass any returned id to
      * `getToastState`/`updateToast`/`removeToast`/etc. - all delegate to whichever instance
      * actually owns the toast, same as those methods already do.
      */
     getVisibleToastIds(position?: ToastPositionValue): string[] {
         const ids: string[] = [];
-        document.querySelectorAll<HTMLElement>('.bt-snackbar').forEach(snackbar => {
+        document.querySelectorAll<HTMLElement>('.brents-toasts-snackbar').forEach(snackbar => {
             if (position !== undefined && snackbar.dataset.position !== position) return;
             Array.from(snackbar.children).forEach(child => {
-                if (!child.classList.contains('bt-hiding')) ids.push(child.id);
+                if (!child.classList.contains('brents-toasts-hiding')) ids.push(child.id);
             });
         });
         return ids;
@@ -1962,8 +1972,8 @@ export class Toasts {
         const cfg = this._progressConfig.get(toastContainer);
         if (!cfg) return; // opt-in feature - zero cost for toasts without it
 
-        const wrap = toastContainer.querySelector<HTMLElement>('.bt-toast-progress');
-        const fill = wrap?.querySelector<HTMLElement>('.bt-toast-progress-fill');
+        const wrap = toastContainer.querySelector<HTMLElement>('.brents-toasts-toast-progress');
+        const fill = wrap?.querySelector<HTMLElement>('.brents-toasts-toast-progress-fill');
         if (!wrap || !fill) return;
 
         if (cfg.mode === 'manual') {
@@ -2234,15 +2244,15 @@ export class Toasts {
         return Array.from(combined).join(' ');
     }
 
-    // Stamps both data-bt-layout and data-bt-modifiers on `toast` - shared
+    // Stamps both data-brents-toasts-layout and data-brents-toasts-modifiers on `toast` - shared
     // by showToast (creation) and updateToast's layout/modifiers branch, so
     // the two attributes never drift out of sync with each other.
     private _applyLayoutAttrs(toast: HTMLElement, layout: ToastLayoutValue, modifiers: ToastModifierValue[]): void {
         const resolvedLayout = this._resolveLayout(layout);
-        toast.dataset.btLayout = resolvedLayout;
+        toast.dataset.brentsToastsLayout = resolvedLayout;
         const modifiersAttr = this._resolveModifiers(resolvedLayout, modifiers);
-        if (modifiersAttr) toast.dataset.btModifiers = modifiersAttr;
-        else delete toast.dataset.btModifiers;
+        if (modifiersAttr) toast.dataset.brentsToastsModifiers = modifiersAttr;
+        else delete toast.dataset.brentsToastsModifiers;
     }
 
     private _resolveTransition(transition: ToastTransitionValue): ToastTransitionValue {
@@ -2272,21 +2282,21 @@ export class Toasts {
 
     // Shared by showToast (creation) and updateToast's `closable`/`dismissOnClick` branch -
     // keeps the row's focusability, its `role`/accessible-name pair, and the
-    // `bt-closable` class (which drives the hover/focus-visible CSS in
+    // `brents-toasts-closable` class (which drives the hover/focus-visible CSS in
     // toasts.css) all in sync with each other, so a closable toast is never
     // left focusable-but-unlabeled or labeled-but-unfocusable. `role="button"`
     // plus `aria-label` (reusing the same localized "Close" string a real
     // close-labeled button would use) is what gives the row a programmatically
     // determinable name/role - without it, a screen reader only ever
     // encounters a generic focusable container that happens to act like a
-    // button (see #41). `bt-click-dismiss-disabled` (only meaningful alongside
-    // `bt-closable`) is what makes the close icon render permanently visible
+    // button (see #41). `brents-toasts-click-dismiss-disabled` (only meaningful alongside
+    // `brents-toasts-closable`) is what makes the close icon render permanently visible
     // instead of hover/focus-revealed - see toasts.css - since with
     // `dismissOnClick: false` it's the only click-based dismiss target left,
     // and can't rely on a reveal a touch user (no hover) might never trigger.
     private _applyClosableAttrs(toastRow: HTMLElement, closable: boolean, dismissOnClick: boolean, t: ToastTranslations): void {
-        toastRow.classList.toggle('bt-closable', closable);
-        toastRow.classList.toggle('bt-click-dismiss-disabled', closable && !dismissOnClick);
+        toastRow.classList.toggle('brents-toasts-closable', closable);
+        toastRow.classList.toggle('brents-toasts-click-dismiss-disabled', closable && !dismissOnClick);
         if (closable) {
             toastRow.setAttribute('tabindex', '0');
             toastRow.setAttribute('role', 'button');
@@ -2316,7 +2326,7 @@ export class Toasts {
 
         const siblings = Array.from(parent.children);
         const index = siblings.indexOf(toastContainer);
-        const isCandidate = (el: Element): el is HTMLElement => el instanceof HTMLElement && el !== toastContainer && !el.classList.contains('bt-hiding');
+        const isCandidate = (el: Element): el is HTMLElement => el instanceof HTMLElement && el !== toastContainer && !el.classList.contains('brents-toasts-hiding');
         const next = siblings.slice(index + 1).find(isCandidate);
         const prev = siblings.slice(0, index).reverse().find(isCandidate);
         const target = next ?? prev;
@@ -2324,7 +2334,7 @@ export class Toasts {
         // dismiss control, so it's preferred over an action/details button
         // when both are present - same priority a Tab from outside the
         // toast would land on first.
-        target?.querySelector<HTMLElement>('.bt-toast-row[tabindex], button:not([disabled]), a[href]')?.focus();
+        target?.querySelector<HTMLElement>('.brents-toasts-toast-row[tabindex], button:not([disabled]), a[href]')?.focus();
     }
 
     private _warnUnimplemented(kind: string, value: string, fallback: string): void {
@@ -2338,7 +2348,7 @@ export class Toasts {
     // (unset, or colliding with an element already on the page) falls back to the same
     // seq-based generated id showToast has always produced.
     private _resolveId(requested: string | undefined, seq: number): string {
-        const generated = `toast-${seq}-${Math.random().toString(36).slice(2, 11)}`;
+        const generated = `brents-toasts-toast-${seq}-${Math.random().toString(36).slice(2, 11)}`;
         if (!requested) return generated;
         if (document.getElementById(requested)) {
             this._warnDuplicateId(requested);
@@ -2396,27 +2406,32 @@ export class Toasts {
     }
 
     private _appendStyle(): void {
-        this._appendStyleSheet('toasts-styles', this.config.injectStyles, toastsCss, 'styles');
-        this._appendStyleSheet('toasts-layout-styles', this.config.injectLayoutStyles, toastsLayoutCss, 'layout styles');
+        this._appendStyleSheet('styles', this.config.injectStyles, toastsCss);
+        this._appendStyleSheet('layout', this.config.injectLayoutStyles, toastsLayoutCss);
     }
 
-    private _appendStyleSheet(id: string, enabled: boolean, css: string, label: string): void {
+    // Marked with data attributes rather than an `id` (#164): a page-owned element that
+    // happens to share a generic id must never make the library think its CSS is already
+    // there. Keyed by version too, so a second, different copy of the library on the same
+    // page (e.g. a browser extension's content script next to the site's own copy) injects
+    // its own sheet instead of silently running against the other version's CSS.
+    private _appendStyleSheet(kind: 'styles' | 'layout', enabled: boolean, css: string): void {
         if (!enabled) return;
-        if (document.getElementById(id)) return;
+        if (document.querySelector(`style[data-brents-toasts-styles="${kind}"][data-brents-toasts-version="${VERSION}"]`)) return;
         const style = document.createElement('style');
-        style.id = id;
-        style.innerHTML = css;
+        style.dataset.brentsToastsStyles = kind;
+        style.dataset.brentsToastsVersion = VERSION;
+        style.textContent = css;
         document.head.appendChild(style);
-        document.head.insertBefore(document.createComment(`brents-toasts v${VERSION} ${label}`), style);
     }
 
     /**
-     * All freshly-created `.bt-snackbar` containers live inside this single
-     * `.bt-toasts-root` on `document.body`, instead of each position adding
+     * All freshly-created `.brents-toasts-snackbar` containers live inside this single
+     * `.brents-toasts-root` on `document.body`, instead of each position adding
      * its own top-level sibling to `<body>`.
      */
     private _getRoot(): HTMLElement {
-        if (this._root) return this._root;
+        if (sharedRoot?.isConnected) return sharedRoot;
         if (!document.body) {
             // Most likely a <script> tag calling showToast() synchronously from
             // <head>, before <body> exists yet - a clear, actionable error beats
@@ -2424,10 +2439,9 @@ export class Toasts {
             throw new Error('[brents-toasts] document.body is not available yet - call showToast() after the document has a <body> (e.g. from a deferred script, or after DOMContentLoaded).');
         }
         const root = document.createElement('div');
-        root.className = 'bt-toasts-root';
+        root.className = 'brents-toasts-root';
         document.body.appendChild(root);
-        document.body.insertBefore(document.createComment(`brents-toasts v${VERSION} root container`), root);
-        this._root = root;
+        sharedRoot = root;
         return root;
     }
 
@@ -2442,45 +2456,32 @@ export class Toasts {
     }
 
     /**
-     * Reusing the literal `id="snackbar"` element for BOTTOM_CENTER only is a
-     * back-compat hook for pages that already had a `<div id="snackbar">`
-     * before position support existed - not a statement about which
-     * positions are implemented (see `IMPLEMENTED_POSITIONS` for that). Every
-     * other position always gets its own freshly created container, keyed by
-     * position in `this.snackbars`.
+     * Every position gets its own freshly created container, keyed by
+     * position in `this.snackbars`. Never adopts or assigns a page-level
+     * `id` (an old `id="snackbar"` reuse hook was removed in #164 - that id
+     * is common in host-page markup, so the library ended up rendering into,
+     * and being styled by, an element the page owned).
      */
     private _getSnackbar(position: ToastPositionValue, t: ToastTranslations): HTMLElement {
         const cached = this.snackbars.get(position);
-        if (cached) {
+        if (cached?.isConnected) {
             // Refreshed on every call (not just at creation) so a later
             // configure({ locale }) updates an already-rendered snackbar's
             // accessible name, not just newly-created ones - same live-refresh
-            // treatment `zIndex`/`--bt-z-index` gets just below.
+            // treatment `zIndex`/`--brents-toasts-z-index` gets just below.
             cached.setAttribute('aria-label', this._snackbarLabel(position, t));
-            cached.style.setProperty('--bt-z-index', String(this.config.zIndex));
+            cached.style.setProperty('--brents-toasts-z-index', String(this.config.zIndex));
             return cached;
         }
 
-        const existing = position === ToastPosition.BOTTOM_CENTER
-            ? document.getElementById('snackbar')
-            : null;
-        if (existing) {
-            existing.setAttribute('aria-label', this._snackbarLabel(position, t));
-            existing.style.setProperty('--bt-z-index', String(this.config.zIndex));
-            this.snackbars.set(position, existing);
-            return existing;
-        }
-
         const snackbar = document.createElement('div');
-        snackbar.className = 'bt-snackbar';
+        snackbar.className = 'brents-toasts-snackbar';
         snackbar.dataset.position = position;
-        if (position === ToastPosition.BOTTOM_CENTER) snackbar.id = 'snackbar';
         snackbar.setAttribute('role', 'region');
         snackbar.setAttribute('aria-label', this._snackbarLabel(position, t));
-        snackbar.style.setProperty('--bt-z-index', String(this.config.zIndex));
+        snackbar.style.setProperty('--brents-toasts-z-index', String(this.config.zIndex));
         const root = this._getRoot();
         root.appendChild(snackbar);
-        root.insertBefore(document.createComment(`brents-toasts v${VERSION} snackbar container`), snackbar);
         this.snackbars.set(position, snackbar);
         return snackbar;
     }

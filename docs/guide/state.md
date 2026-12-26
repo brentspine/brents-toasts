@@ -71,7 +71,7 @@ exiting) across all snackbars, or just those at a specific position:
 const id1 = toasts.showToast('First');
 const id2 = toasts.showToast('Second');
 
-console.log(toasts.getVisibleToastIds()); // ['toast-0-…', 'toast-1-…']
+console.log(toasts.getVisibleToastIds()); // ['brents-toasts-toast-0-…', 'brents-toasts-toast-1-…']
 ```
 
 ```ts
@@ -79,7 +79,7 @@ console.log(toasts.getVisibleToastIds()); // ['toast-0-…', 'toast-1-…']
 const topRightIds = toasts.getVisibleToastIds(ToastPosition.TOP_RIGHT);
 ```
 
-Toasts that are exit-animating (`bt-hiding`) are excluded, since they're on their way out.
+Toasts that are exit-animating (`brents-toasts-hiding`) are excluded, since they're on their way out.
 Any returned id can be passed to `getToastState`/`updateToast`/`removeToast`/etc. - all
 delegate to whichever instance actually owns the toast, same as those methods already do when
 called on a different instance.

@@ -1,5 +1,5 @@
 /*
-  Opt-in per-toast icon, rendered as `.bt-toast-icon` between the accent bar
+  Opt-in per-toast icon, rendered as `.brents-toasts-toast-icon` between the accent bar
   and the message content (see `applyIcon` in ToastRender.ts) - nothing
   renders unless `ToastOptions.icon`/`ToastsConfig.icon`/`ToastsConfig.promiseIcons`
   is explicitly set; there is no automatic severity-derived icon. Follows the
@@ -57,7 +57,7 @@ function buildSpinner(): Node {
     svg.setAttribute('viewBox', '0 0 20 20');
     svg.setAttribute('width', '20');
     svg.setAttribute('height', '20');
-    svg.classList.add('bt-toast-icon-spin');
+    svg.classList.add('brents-toasts-toast-icon-spin');
     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     circle.setAttribute('cx', '10');
     circle.setAttribute('cy', '10');
@@ -66,7 +66,7 @@ function buildSpinner(): Node {
     circle.setAttribute('stroke', 'currentColor');
     circle.setAttribute('stroke-width', '2.5');
     // Gap in the ring (32 of a ~50-long circumference is drawn, rest is gap) is what makes the
-    // rotation read as spinning motion rather than a static ring - see the bt-spin keyframes in toasts.css.
+    // rotation read as spinning motion rather than a static ring - see the brents-toasts-spin keyframes in toasts.css.
     circle.setAttribute('stroke-dasharray', '32 20');
     circle.setAttribute('stroke-linecap', 'round');
     svg.appendChild(circle);

@@ -5,8 +5,8 @@ backend error, anything only needed on request), pass `details` instead of
 building your own button. A "Details" toggle button is added automatically;
 clicking it reveals a block below the message that's visually distinct
 (bordered, monospace) and structurally separate from the clickable/
-dismissable part of the toast (`.bt-toast-details` is a DOM *sibling* of
-`.bt-toast-row`, not a descendant of it), so it never accidentally triggers
+dismissable part of the toast (`.brents-toasts-toast-details` is a DOM *sibling* of
+`.brents-toasts-toast-row`, not a descendant of it), so it never accidentally triggers
 dismissal:
 
 ```ts live

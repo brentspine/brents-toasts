@@ -1,7 +1,7 @@
 /*
   Where a toast's snackbar container renders on screen. All six positions
   are implemented: `_getSnackbar` (Toasts.ts) keys a container by position
-  and writes `data-position`, `.bt-snackbar[data-position$="-left"/"-right"]`
+  and writes `data-position`, `.brents-toasts-snackbar[data-position$="-left"/"-right"]`
   (toasts.css) handles horizontal alignment, and `POSITION_EDGE` below
   drives which edge (top/bottom) the vertical stacking math anchors to.
   Passing a value outside `ToastPosition` still falls back to
@@ -48,7 +48,7 @@ export const POSITION_EDGE: Record<ToastPositionValue, 'top' | 'bottom'> = {
   their edge's `*-center` equivalent (see `collapsedPosition`) - on a narrow
   screen a toast's own width approaches the full viewport width, so the
   flexbox alignment that visually separates left/center/right on a wide
-  viewport (`.bt-snackbar`'s `align-items` in toasts.css) no longer does,
+  viewport (`.brents-toasts-snackbar`'s `align-items` in toasts.css) no longer does,
   and independently-stacking sibling containers can overlap. Configurable
   via `ToastsConfig.responsiveBreakpoint`; `0` disables collapsing entirely.
 */

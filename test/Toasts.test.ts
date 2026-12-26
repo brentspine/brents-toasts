@@ -29,9 +29,9 @@ describe('showToast call shapes', () => {
         const idB = b.showToast('hi', ToastColor.ERROR, 0, false, false);
         const elA = document.getElementById(idA)!;
         const elB = document.getElementById(idB)!;
-        expect(elA.querySelector('.bt-toast-row')?.className).toBe(elB.querySelector('.bt-toast-row')?.className);
-        expect(elA.querySelector('.bt-toast-message')?.textContent).toBe(elB.querySelector('.bt-toast-message')?.textContent);
-        expect(elA.querySelector('.bt-toast-close')?.getAttribute('style')).toBe(elB.querySelector('.bt-toast-close')?.getAttribute('style'));
+        expect(elA.querySelector('.brents-toasts-toast-row')?.className).toBe(elB.querySelector('.brents-toasts-toast-row')?.className);
+        expect(elA.querySelector('.brents-toasts-toast-message')?.textContent).toBe(elB.querySelector('.brents-toasts-toast-message')?.textContent);
+        expect(elA.querySelector('.brents-toasts-toast-close')?.getAttribute('style')).toBe(elB.querySelector('.brents-toasts-toast-close')?.getAttribute('style'));
     });
 
     it('ToastBuilder produces the same result as an equivalent options object', () => {
@@ -40,8 +40,8 @@ describe('showToast call shapes', () => {
         const id2 = new ToastBuilder('msg', t).withTitle('T').withColor(ToastColor.SUCCESS).withDuration(0).show();
         const el1 = document.getElementById(id1)!;
         const el2 = document.getElementById(id2)!;
-        expect(el1.querySelector('.bt-toast-title')?.textContent).toBe(el2.querySelector('.bt-toast-title')?.textContent);
-        expect(el1.querySelector('.bt-toast-message')?.textContent).toBe(el2.querySelector('.bt-toast-message')?.textContent);
+        expect(el1.querySelector('.brents-toasts-toast-title')?.textContent).toBe(el2.querySelector('.brents-toasts-toast-title')?.textContent);
+        expect(el1.querySelector('.brents-toasts-toast-message')?.textContent).toBe(el2.querySelector('.brents-toasts-toast-message')?.textContent);
     });
 
     it('returns a unique id usable with removeToast', () => {
@@ -49,7 +49,7 @@ describe('showToast call shapes', () => {
         const id = t.showToast('x', { duration: 0 });
         expect(document.getElementById(id)).not.toBeNull();
         t.removeToast(id);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('ids are guaranteed unique via a monotonic sequence, not just probabilistically via randomness (#96)', () => {
@@ -65,9 +65,9 @@ describe('showToast call shapes', () => {
         expect(id).toBe('my-toast');
         expect(document.getElementById('my-toast')).not.toBeNull();
         t.updateToast('my-toast', { message: 'y' });
-        expect(document.getElementById('my-toast')!.querySelector('.bt-toast-message')?.textContent).toBe('y');
+        expect(document.getElementById('my-toast')!.querySelector('.brents-toasts-toast-message')?.textContent).toBe('y');
         t.removeToast('my-toast');
-        expect(document.getElementById('my-toast')?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById('my-toast')?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('a colliding custom id warns once and falls back to an auto-generated id', () => {
@@ -77,7 +77,7 @@ describe('showToast call shapes', () => {
         const id2 = t.showToast('y', { id: 'dup', duration: 0 });
         expect(id1).toBe('dup');
         expect(id2).not.toBe('dup');
-        expect(document.getElementById(id2)?.querySelector('.bt-toast-message')?.textContent).toBe('y');
+        expect(document.getElementById(id2)?.querySelector('.brents-toasts-toast-message')?.textContent).toBe('y');
         expect(warnSpy).toHaveBeenCalledTimes(1);
         expect(warnSpy.mock.calls[0][0]).toContain('id "dup" is already in use');
 
@@ -108,7 +108,7 @@ describe('content rendering / XSS surface', () => {
     it('message is rendered as plain text when allowHtml is false (default)', () => {
         const t = new Toasts();
         const id = t.showToast('<b>bold</b>', { duration: 0 });
-        const msg = document.getElementById(id)!.querySelector('.bt-toast-message')!;
+        const msg = document.getElementById(id)!.querySelector('.brents-toasts-toast-message')!;
         expect(msg.querySelector('b')).toBeNull();
         expect(msg.textContent).toBe('<b>bold</b>');
     });
@@ -116,14 +116,14 @@ describe('content rendering / XSS surface', () => {
     it('message is rendered as HTML when allowHtml is true', () => {
         const t = new Toasts();
         const id = t.showToast('<b>bold</b>', { duration: 0, allowHtml: true });
-        const msg = document.getElementById(id)!.querySelector('.bt-toast-message')!;
+        const msg = document.getElementById(id)!.querySelector('.brents-toasts-toast-message')!;
         expect(msg.querySelector('b')).not.toBeNull();
     });
 
     it('title is never parsed as HTML even when allowHtml is true', () => {
         const t = new Toasts();
         const id = t.showToast('msg', { duration: 0, allowHtml: true, title: '<b>bold</b>' });
-        const title = document.getElementById(id)!.querySelector('.bt-toast-title')!;
+        const title = document.getElementById(id)!.querySelector('.brents-toasts-toast-title')!;
         expect(title.querySelector('b')).toBeNull();
         expect(title.textContent).toBe('<b>bold</b>');
     });
@@ -133,21 +133,21 @@ describe('content rendering / XSS surface', () => {
         const span = document.createElement('span');
         span.textContent = 'custom';
         const id = t.showToast(span, { duration: 0 });
-        const msg = document.getElementById(id)!.querySelector('.bt-toast-message')!;
+        const msg = document.getElementById(id)!.querySelector('.brents-toasts-toast-message')!;
         expect(msg.contains(span)).toBe(true);
     });
 
     it('literal "\\n" and "<br>" render as real line breaks in plain text mode', () => {
         const t = new Toasts();
         const id = t.showToast('line1\nline2<br>line3', { duration: 0 });
-        const msg = document.getElementById(id)!.querySelector('.bt-toast-message')!;
+        const msg = document.getElementById(id)!.querySelector('.brents-toasts-toast-message')!;
         expect(msg.querySelectorAll('br').length).toBe(2);
     });
 
     it('allowLineBreaks: false renders "\\n"/"<br>" as inert text', () => {
         const t = new Toasts();
         const id = t.showToast('line1\nline2', { duration: 0, allowLineBreaks: false });
-        const msg = document.getElementById(id)!.querySelector('.bt-toast-message')!;
+        const msg = document.getElementById(id)!.querySelector('.brents-toasts-toast-message')!;
         expect(msg.querySelectorAll('br').length).toBe(0);
         expect(msg.textContent).toBe('line1\nline2');
     });
@@ -161,22 +161,22 @@ describe('updateToast', () => {
         const id = t.showToast('original', { title: 'T', duration: 0 });
         t.updateToast(id, { title: 'Updated' });
         const el = document.getElementById(id)!;
-        expect(el.querySelector('.bt-toast-title')?.textContent).toBe('Updated');
-        expect(el.querySelector('.bt-toast-message')?.textContent).toBe('original');
+        expect(el.querySelector('.brents-toasts-toast-title')?.textContent).toBe('Updated');
+        expect(el.querySelector('.brents-toasts-toast-message')?.textContent).toBe('original');
     });
 
     it('message can be patched independently of title', () => {
         const t = new Toasts();
         const id = t.showToast('original', { duration: 0 });
         t.updateToast(id, { message: 'changed' });
-        expect(document.getElementById(id)!.querySelector('.bt-toast-message')?.textContent).toBe('changed');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-message')?.textContent).toBe('changed');
     });
 
     it('buttons is a whole-array replacement, not a merge', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, buttons: [{ label: 'A' }, { label: 'B' }] });
         t.updateToast(id, { buttons: [{ label: 'C' }] });
-        const labels = Array.from(document.getElementById(id)!.querySelectorAll('.bt-toast-actions button')).map(b => b.textContent);
+        const labels = Array.from(document.getElementById(id)!.querySelectorAll('.brents-toasts-toast-actions button')).map(b => b.textContent);
         expect(labels).toEqual(['C']);
     });
 
@@ -200,33 +200,33 @@ describe('dismissal (click/keyboard)', () => {
     it('clicking the row dismisses when closable', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, duration: 0 });
-        document.getElementById(id)!.querySelector('.bt-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('clicking the row does nothing when not closable', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: false, duration: 0 });
-        document.getElementById(id)!.querySelector('.bt-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('clicking the row does nothing when dismissOnClick is false, but the close icon still dismisses (#113)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, dismissOnClick: false, duration: 0 });
         const container = document.getElementById(id)!;
-        container.querySelector('.bt-toast-content')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(container.classList.contains('bt-hiding')).toBe(false);
+        container.querySelector('.brents-toasts-toast-content')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(container.classList.contains('brents-toasts-hiding')).toBe(false);
 
-        container.querySelector('.bt-toast-close')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(container.classList.contains('bt-hiding')).toBe(true);
+        container.querySelector('.brents-toasts-toast-close')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(container.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('clicking the close icon dismisses exactly once when dismissOnClick is left at its default true (#113)', () => {
         const t = new Toasts();
         const onClose = vi.fn();
         const id = t.showToast('x', { closable: true, duration: 0, onClose });
-        document.getElementById(id)!.querySelector('.bt-toast-close')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        document.getElementById(id)!.querySelector('.brents-toasts-toast-close')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
@@ -234,66 +234,66 @@ describe('dismissal (click/keyboard)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: false, dismissOnClick: false, duration: 0 });
         const container = document.getElementById(id)!;
-        container.querySelector('.bt-toast-close')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(container.classList.contains('bt-hiding')).toBe(false);
+        container.querySelector('.brents-toasts-toast-close')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(container.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
-    it('marks the row with bt-click-dismiss-disabled only when closable and dismissOnClick: false, so the close icon renders permanently visible (#113)', () => {
+    it('marks the row with brents-toasts-click-dismiss-disabled only when closable and dismissOnClick: false, so the close icon renders permanently visible (#113)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, dismissOnClick: false, duration: 0 });
-        const row = document.getElementById(id)!.querySelector('.bt-toast-row')!;
-        expect(row.classList.contains('bt-click-dismiss-disabled')).toBe(true);
+        const row = document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!;
+        expect(row.classList.contains('brents-toasts-click-dismiss-disabled')).toBe(true);
 
         const defaultId = t.showToast('x', { closable: true, duration: 0 });
-        expect(document.getElementById(defaultId)!.querySelector('.bt-toast-row')!.classList.contains('bt-click-dismiss-disabled')).toBe(false);
+        expect(document.getElementById(defaultId)!.querySelector('.brents-toasts-toast-row')!.classList.contains('brents-toasts-click-dismiss-disabled')).toBe(false);
 
         const nonClosableId = t.showToast('x', { closable: false, dismissOnClick: false, duration: 0 });
-        expect(document.getElementById(nonClosableId)!.querySelector('.bt-toast-row')!.classList.contains('bt-click-dismiss-disabled')).toBe(false);
+        expect(document.getElementById(nonClosableId)!.querySelector('.brents-toasts-toast-row')!.classList.contains('brents-toasts-click-dismiss-disabled')).toBe(false);
     });
 
     it('updateToast can flip dismissOnClick on an already-rendered toast (live-read, not captured at creation) (#113)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, dismissOnClick: false, duration: 0 });
         const container = document.getElementById(id)!;
-        const row = container.querySelector('.bt-toast-row')!;
-        expect(row.classList.contains('bt-click-dismiss-disabled')).toBe(true);
+        const row = container.querySelector('.brents-toasts-toast-row')!;
+        expect(row.classList.contains('brents-toasts-click-dismiss-disabled')).toBe(true);
 
         t.updateToast(id, { dismissOnClick: true });
-        expect(row.classList.contains('bt-click-dismiss-disabled')).toBe(false);
+        expect(row.classList.contains('brents-toasts-click-dismiss-disabled')).toBe(false);
         row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(container.classList.contains('bt-hiding')).toBe(true);
+        expect(container.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('Enter/Space and Escape still dismiss a closable toast when dismissOnClick is false (#113)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, dismissOnClick: false, duration: 0 });
-        const row = document.getElementById(id)!.querySelector('.bt-toast-row')!;
+        const row = document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!;
         row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
 
         const escId = t.showToast('x', { closable: true, dismissOnClick: false, duration: 0 });
         document.getElementById(escId)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        expect(document.getElementById(escId)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(escId)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('updateToast can flip closable on an already-rendered toast (live-read, not captured at creation)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: false, duration: 0 });
         t.updateToast(id, { closable: true });
-        document.getElementById(id)!.querySelector('.bt-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('a closable row is focusable with role="button" and an accessible name; a non-closable one is neither (#41)', () => {
         const t = new Toasts();
         const closableId = t.showToast('x', { closable: true, duration: 0 });
-        const closableRow = document.getElementById(closableId)!.querySelector('.bt-toast-row')!;
+        const closableRow = document.getElementById(closableId)!.querySelector('.brents-toasts-toast-row')!;
         expect(closableRow.getAttribute('tabindex')).toBe('0');
         expect(closableRow.getAttribute('role')).toBe('button');
         expect(closableRow.getAttribute('aria-label')).toBeTruthy();
 
         const nonClosableId = t.showToast('x', { closable: false, duration: 0 });
-        const nonClosableRow = document.getElementById(nonClosableId)!.querySelector('.bt-toast-row')!;
+        const nonClosableRow = document.getElementById(nonClosableId)!.querySelector('.brents-toasts-toast-row')!;
         expect(nonClosableRow.getAttribute('tabindex')).toBeNull();
         expect(nonClosableRow.getAttribute('role')).toBeNull();
         expect(nonClosableRow.getAttribute('aria-label')).toBeNull();
@@ -302,7 +302,7 @@ describe('dismissal (click/keyboard)', () => {
     it('updateToast keeps role/aria-label in sync when closable flips (#41)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: false, duration: 0 });
-        const row = document.getElementById(id)!.querySelector('.bt-toast-row')!;
+        const row = document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!;
         t.updateToast(id, { closable: true });
         expect(row.getAttribute('role')).toBe('button');
         expect(row.getAttribute('aria-label')).toBeTruthy();
@@ -315,26 +315,26 @@ describe('dismissal (click/keyboard)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, duration: 0, buttons: [{ label: 'Undo', onClick: () => {} }] });
         const container = document.getElementById(id)!;
-        const actionButton = container.querySelector<HTMLButtonElement>('.bt-toast-actions button')!;
+        const actionButton = container.querySelector<HTMLButtonElement>('.brents-toasts-toast-actions button')!;
         actionButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        expect(container.classList.contains('bt-hiding')).toBe(true);
+        expect(container.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('Escape does nothing when not closable (#78)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: false, duration: 0 });
         document.getElementById(id)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('clicks inside the details block never trigger dismissal (structural sibling, not descendant, of the row)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, duration: 0, details: ['d1'] });
-        const toggle = document.getElementById(id)!.querySelector('.bt-toast-actions button') as HTMLButtonElement;
+        const toggle = document.getElementById(id)!.querySelector('.brents-toasts-toast-actions button') as HTMLButtonElement;
         toggle.click();
-        const detailsEl = document.getElementById(id)!.querySelector('.bt-toast-details')!;
+        const detailsEl = document.getElementById(id)!.querySelector('.brents-toasts-toast-details')!;
         detailsEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('onClose fires exactly once, even if removeToast is called twice', () => {
@@ -354,13 +354,13 @@ describe('focus redirected off a dismissed toast (#42)', () => {
         const t = new Toasts();
         const id = t.showToast('first', { closable: true, duration: 0 });
         const nextId = t.showToast('second', { closable: true, duration: 0 });
-        const row = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        const row = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast-row')!;
         row.focus();
         expect(document.activeElement).toBe(row);
 
         row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
-        const nextRow = document.getElementById(nextId)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        const nextRow = document.getElementById(nextId)!.querySelector<HTMLElement>('.brents-toasts-toast-row')!;
         expect(document.activeElement).toBe(nextRow);
     });
 
@@ -368,12 +368,12 @@ describe('focus redirected off a dismissed toast (#42)', () => {
         const t = new Toasts();
         const firstId = t.showToast('first', { closable: true, duration: 0 });
         const lastId = t.showToast('last', { closable: true, duration: 0 });
-        const lastRow = document.getElementById(lastId)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        const lastRow = document.getElementById(lastId)!.querySelector<HTMLElement>('.brents-toasts-toast-row')!;
         lastRow.focus();
 
         t.removeToast(lastId, 'user');
 
-        const firstRow = document.getElementById(firstId)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        const firstRow = document.getElementById(firstId)!.querySelector<HTMLElement>('.brents-toasts-toast-row')!;
         expect(document.activeElement).toBe(firstRow);
     });
 
@@ -381,12 +381,12 @@ describe('focus redirected off a dismissed toast (#42)', () => {
         const t = new Toasts();
         const id = t.showToast('first', { closable: true, duration: 0 });
         const nextId = t.showToast('second', { closable: false, duration: 0, buttons: [{ label: 'Undo', onClick: () => {} }] });
-        const row = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        const row = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast-row')!;
         row.focus();
 
         t.removeToast(id, 'user');
 
-        const actionButton = document.getElementById(nextId)!.querySelector<HTMLElement>('.bt-toast-actions button')!;
+        const actionButton = document.getElementById(nextId)!.querySelector<HTMLElement>('.brents-toasts-toast-actions button')!;
         expect(document.activeElement).toBe(actionButton);
     });
 
@@ -405,7 +405,7 @@ describe('focus redirected off a dismissed toast (#42)', () => {
     it('does nothing special when the sole toast in its stack is dismissed while focused', () => {
         const t = new Toasts();
         const id = t.showToast('x', { closable: true, duration: 0 });
-        const row = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-row')!;
+        const row = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast-row')!;
         row.focus();
         expect(() => t.removeToast(id, 'user')).not.toThrow();
     });
@@ -422,7 +422,7 @@ describe('timer lifecycle', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 1000 });
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
         vi.advanceTimersByTime(300);
         expect(document.getElementById(id)).toBeNull();
     });
@@ -462,11 +462,11 @@ describe('timer lifecycle', () => {
         expect(info.remaining).toBeCloseTo(600, -1);
 
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
 
         t.resumeToastTimer(id);
         vi.advanceTimersByTime(600);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('resetToastTimer restarts the countdown, optionally at a new duration', () => {
@@ -476,9 +476,9 @@ describe('timer lifecycle', () => {
         vi.advanceTimersByTime(900);
         t.resetToastTimer(id, 2000);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('extendToastTimer adds time to the remaining countdown', () => {
@@ -487,9 +487,9 @@ describe('timer lifecycle', () => {
         const id = t.showToast('x', { duration: 1000 });
         t.extendToastTimer(id, 500);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         vi.advanceTimersByTime(500);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('extendToastTimer raises duration to match once remaining exceeds it, keeping the progress bar accurate', () => {
@@ -527,9 +527,9 @@ describe('minVisibleDuration guard (#74)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, minVisibleDuration: 1000 });
         t.removeToast(id);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
         vi.advanceTimersByTime(300);
         expect(document.getElementById(id)).toBeNull();
     });
@@ -538,7 +538,7 @@ describe('minVisibleDuration guard (#74)', () => {
         vi.useFakeTimers();
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, minVisibleDuration: 1000 });
-        const toast = document.getElementById(id)!.querySelector('.bt-toast') as HTMLElement;
+        const toast = document.getElementById(id)!.querySelector('.brents-toasts-toast') as HTMLElement;
         t.removeToast(id);
         expect(toast.style.transform).toBe('translateX(-8px)');
     });
@@ -547,11 +547,11 @@ describe('minVisibleDuration guard (#74)', () => {
         vi.useFakeTimers();
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, minVisibleDuration: 1000, closable: true });
-        const row = document.getElementById(id)!.querySelector('.bt-toast-row') as HTMLElement;
+        const row = document.getElementById(id)!.querySelector('.brents-toasts-toast-row') as HTMLElement;
         row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('a second premature attempt during the guard window re-shakes but does not stack a duplicate deferred removal', () => {
@@ -561,7 +561,7 @@ describe('minVisibleDuration guard (#74)', () => {
         t.removeToast(id);
         t.removeToast(id);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
         vi.advanceTimersByTime(300);
         expect(document.getElementById(id)).toBeNull();
     });
@@ -571,7 +571,7 @@ describe('minVisibleDuration guard (#74)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 100, minVisibleDuration: 5000 });
         vi.advanceTimersByTime(100);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('never delays an eviction-driven removal', () => {
@@ -579,14 +579,14 @@ describe('minVisibleDuration guard (#74)', () => {
         t.configure({ maxToasts: 1, evictOldest: true, minVisibleDuration: 5000 });
         const id1 = t.showToast('1', { duration: 0 });
         t.showToast('2', { duration: 0 });
-        expect(document.getElementById(id1)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id1)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('0 (the default) disables the guard entirely - an immediate removeToast() dismisses right away', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0 });
         t.removeToast(id);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('a negative or NaN minVisibleDuration is invalid - warns once and falls back to the configured default', () => {
@@ -594,7 +594,7 @@ describe('minVisibleDuration guard (#74)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, minVisibleDuration: -5 });
         t.removeToast(id);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
         expect(warnSpy).toHaveBeenCalledTimes(1);
         warnSpy.mockRestore();
     });
@@ -613,7 +613,7 @@ describe('pauseOnHover (mouse + focus)', () => {
         const container = document.getElementById(id)!;
         container.dispatchEvent(new FocusEvent('focusin'));
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('resumes on focusout once focus leaves the toast entirely', () => {
@@ -623,10 +623,10 @@ describe('pauseOnHover (mouse + focus)', () => {
         const container = document.getElementById(id)!;
         container.dispatchEvent(new FocusEvent('focusin'));
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         container.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body }));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('does not resume on focusout when focus moves to another element still inside the toast', () => {
@@ -634,11 +634,11 @@ describe('pauseOnHover (mouse + focus)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 1000 });
         const container = document.getElementById(id)!;
-        const closeBtn = container.querySelector('.bt-toast-close') as HTMLElement;
+        const closeBtn = container.querySelector('.brents-toasts-toast-close') as HTMLElement;
         container.dispatchEvent(new FocusEvent('focusin'));
         container.dispatchEvent(new FocusEvent('focusout', { relatedTarget: closeBtn }));
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('pauseOnHover: false leaves the timer running through focusin too', () => {
@@ -648,7 +648,7 @@ describe('pauseOnHover (mouse + focus)', () => {
         const container = document.getElementById(id)!;
         container.dispatchEvent(new FocusEvent('focusin'));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('stays paused via focus after the mouse leaves while still focused', () => {
@@ -660,7 +660,7 @@ describe('pauseOnHover (mouse + focus)', () => {
         container.dispatchEvent(new FocusEvent('focusin'));
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('only resumes once both hover and focus release', () => {
@@ -673,7 +673,7 @@ describe('pauseOnHover (mouse + focus)', () => {
         container.dispatchEvent(new Event('mouseleave'));
         container.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body }));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('a click-focused button (mousedown before focusin) resumes on mouseleave alone, without needing a blur too', () => {
@@ -689,7 +689,7 @@ describe('pauseOnHover (mouse + focus)', () => {
         container.dispatchEvent(new FocusEvent('focusin'));
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('a genuine Tab-focus (no preceding mousedown) still requires focusout to resume, even after mouseleave', () => {
@@ -701,10 +701,10 @@ describe('pauseOnHover (mouse + focus)', () => {
         container.dispatchEvent(new FocusEvent('focusin')); // no mousedown - keyboard Tab
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         container.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body }));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('is a safe no-op for a sticky toast (duration: 0)', () => {
@@ -744,7 +744,7 @@ describe('pauseOnPageHidden', () => {
         const id = t.showToast('x', { duration: 1000 });
         setHidden(true);
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('resumes once the page becomes visible again', () => {
@@ -755,7 +755,7 @@ describe('pauseOnPageHidden', () => {
         vi.advanceTimersByTime(5000);
         setHidden(false);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('a toast shown while the page is already hidden starts paused', () => {
@@ -764,10 +764,10 @@ describe('pauseOnPageHidden', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 1000 });
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         setHidden(false);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('pauseOnPageHidden: false leaves the timer running while the page is hidden', () => {
@@ -776,7 +776,7 @@ describe('pauseOnPageHidden', () => {
         const id = t.showToast('x', { duration: 1000, pauseOnPageHidden: false });
         setHidden(true);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('only resumes once both page-hidden and hover/focus release', () => {
@@ -788,10 +788,10 @@ describe('pauseOnPageHidden', () => {
         container.dispatchEvent(new Event('mouseenter'));
         setHidden(false);
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('is a safe no-op for a sticky toast (duration: 0)', () => {
@@ -818,10 +818,10 @@ describe('manual pause/resume vs hover/focus/page-hidden', () => {
         t.pauseToastTimer(id);
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         t.resumeToastTimer(id);
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('resumeToastTimer does not override an active hover pause - resumes only once hover also releases', () => {
@@ -833,10 +833,10 @@ describe('manual pause/resume vs hover/focus/page-hidden', () => {
         t.pauseToastTimer(id);
         t.resumeToastTimer(id); // clears the manual reason, but hover still holds it paused
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('resumeToastTimer while a Tab-focused button inside the toast stays paused until focusout', () => {
@@ -848,10 +848,10 @@ describe('manual pause/resume vs hover/focus/page-hidden', () => {
         container.dispatchEvent(new FocusEvent('focusin')); // no mousedown - a genuine keyboard Tab
         t.resumeToastTimer(id);
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         container.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body }));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it("clicking a toast's own Resume button resumes as soon as the mouse leaves, with no extra click elsewhere needed", () => {
@@ -862,7 +862,7 @@ describe('manual pause/resume vs hover/focus/page-hidden', () => {
             buttons: [{ label: 'Resume', onClick: (_e, toastId) => t.resumeToastTimer(toastId) }],
         });
         const container = document.getElementById(id)!;
-        const resumeBtn = container.querySelector('.bt-toast-actions button') as HTMLButtonElement;
+        const resumeBtn = container.querySelector('.brents-toasts-toast-actions button') as HTMLButtonElement;
         container.dispatchEvent(new Event('mouseenter'));
         t.pauseToastTimer(id);
         // A real click: the browser moves focus onto the button (mousedown, then focusin) before
@@ -871,10 +871,10 @@ describe('manual pause/resume vs hover/focus/page-hidden', () => {
         container.dispatchEvent(new FocusEvent('focusin'));
         resumeBtn.click();
         vi.advanceTimersByTime(5000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false); // still hover-paused
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false); // still hover-paused
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(1000);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('extendToastTimer updates remaining time while hover-paused without resuming it', () => {
@@ -888,9 +888,9 @@ describe('manual pause/resume vs hover/focus/page-hidden', () => {
         expect(t.getToastTimer(id)?.remaining).toBe(3000);
         container.dispatchEvent(new Event('mouseleave'));
         vi.advanceTimersByTime(2999);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(false);
         vi.advanceTimersByTime(1);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('pause/resume events fire only once when manual and hover reasons overlap', () => {
@@ -924,13 +924,13 @@ describe('progress bar sync', () => {
     it('renders no progress bar unless opted into', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 1000 });
-        expect(document.getElementById(id)!.querySelector('.bt-toast-progress')).toBeNull();
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-progress')).toBeNull();
     });
 
     it('hides the bar when there is no active timer (sticky toast)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, progress: true });
-        const wrap = document.getElementById(id)!.querySelector('.bt-toast-progress') as HTMLElement;
+        const wrap = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress') as HTMLElement;
         expect(wrap.style.display).toBe('none');
     });
 
@@ -940,14 +940,14 @@ describe('progress bar sync', () => {
         const id = t.showToast('x', { duration: 1000, progress: true });
         vi.advanceTimersByTime(500);
         t.pauseToastTimer(id);
-        const fill = document.getElementById(id)!.querySelector('.bt-toast-progress-fill') as HTMLElement;
+        const fill = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress-fill') as HTMLElement;
         expect(fill.style.transition).toBe('none');
         const scale = parseFloat(fill.style.transform.match(/scaleX\(([\d.]+)\)/)![1]);
         expect(scale).toBeCloseTo(0.5, 1);
     });
 
     function fillScale(id: string): number {
-        const fill = document.getElementById(id)!.querySelector('.bt-toast-progress-fill') as HTMLElement;
+        const fill = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress-fill') as HTMLElement;
         return parseFloat(fill.style.transform.match(/scaleX\(([\d.]+)\)/)![1]);
     }
 
@@ -967,7 +967,7 @@ describe('progress bar sync', () => {
     it('a manual-mode bar stays visible on a sticky toast, unlike fill/drain', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, progress: { mode: 'manual', value: 0.2 } });
-        const wrap = document.getElementById(id)!.querySelector('.bt-toast-progress') as HTMLElement;
+        const wrap = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress') as HTMLElement;
         expect(wrap.style.display).not.toBe('none');
         expect(fillScale(id)).toBeCloseTo(0.2, 5);
     });
@@ -1003,11 +1003,11 @@ describe('progress bar sync', () => {
     it('updateToast({ color }) patches a defaulted progress bar color in place, without replacing the fill element', () => {
         const t = new Toasts();
         const id = t.showToast('x', { color: '#111111', duration: 0, progress: { mode: 'manual', value: 0.3 } });
-        const fillBefore = document.getElementById(id)!.querySelector('.bt-toast-progress-fill') as HTMLElement;
+        const fillBefore = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress-fill') as HTMLElement;
         expect(fillBefore.style.background).toContain('17, 17, 17');
 
         t.updateToast(id, { color: '#222222' });
-        const fillAfter = document.getElementById(id)!.querySelector('.bt-toast-progress-fill') as HTMLElement;
+        const fillAfter = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress-fill') as HTMLElement;
         expect(fillAfter).toBe(fillBefore); // same node - not rebuilt, so any in-flight transition survives
         expect(fillAfter.style.background).toContain('34, 34, 34');
     });
@@ -1015,7 +1015,7 @@ describe('progress bar sync', () => {
     it('updateToast({ color }) leaves an explicit progress.color untouched', () => {
         const t = new Toasts();
         const id = t.showToast('x', { color: '#111111', duration: 0, progress: { mode: 'manual', value: 0.3, color: '#abcdef' } });
-        const fillBefore = document.getElementById(id)!.querySelector('.bt-toast-progress-fill') as HTMLElement;
+        const fillBefore = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress-fill') as HTMLElement;
         const colorBefore = fillBefore.style.background;
 
         t.updateToast(id, { color: '#222222' });
@@ -1025,7 +1025,7 @@ describe('progress bar sync', () => {
     it('exposes role=progressbar with a valuemin/valuemax/valuenow/label reflecting the manual value', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, progress: { mode: 'manual', value: 0.4 } });
-        const wrap = document.getElementById(id)!.querySelector('.bt-toast-progress') as HTMLElement;
+        const wrap = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress') as HTMLElement;
         expect(wrap.getAttribute('role')).toBe('progressbar');
         expect(wrap.getAttribute('aria-valuemin')).toBe('0');
         expect(wrap.getAttribute('aria-valuemax')).toBe('100');
@@ -1039,7 +1039,7 @@ describe('progress bar sync', () => {
     it('progress.label overrides the default accessible name', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, progress: { mode: 'manual', label: 'Uploading file' } });
-        const wrap = document.getElementById(id)!.querySelector('.bt-toast-progress') as HTMLElement;
+        const wrap = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress') as HTMLElement;
         expect(wrap.getAttribute('aria-label')).toBe('Uploading file');
     });
 
@@ -1049,7 +1049,7 @@ describe('progress bar sync', () => {
         const id = t.showToast('x', { duration: 1000, progress: { mode: 'drain' } });
         vi.advanceTimersByTime(500);
         t.pauseToastTimer(id);
-        const wrap = document.getElementById(id)!.querySelector('.bt-toast-progress') as HTMLElement;
+        const wrap = document.getElementById(id)!.querySelector('.brents-toasts-toast-progress') as HTMLElement;
         expect(Number(wrap.getAttribute('aria-valuenow'))).toBeCloseTo(50, 0);
     });
 });
@@ -1063,7 +1063,7 @@ describe('eviction and stacking', () => {
         const id1 = t.showToast('1', { duration: 0 });
         const id2 = t.showToast('2', { duration: 0 });
         const id3 = t.showToast('3', { duration: 0 });
-        expect(document.getElementById(id1)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id1)?.classList.contains('brents-toasts-hiding')).toBe(true);
         expect(document.getElementById(id2)).not.toBeNull();
         expect(document.getElementById(id3)).not.toBeNull();
     });
@@ -1074,7 +1074,7 @@ describe('eviction and stacking', () => {
         const id1 = t.showToast('1', { duration: 0 });
         t.showToast('2', { duration: 0 });
         t.showToast('3', { duration: 0 });
-        expect(document.getElementById(id1)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(id1)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('reverseOrder prepends into the snackbar instead of appending', () => {
@@ -1090,8 +1090,8 @@ describe('eviction and stacking', () => {
         const id1 = t.showToast('1', { duration: 0, position: ToastPosition.BOTTOM_CENTER });
         const id2 = t.showToast('2', { duration: 0, position: ToastPosition.TOP_RIGHT });
         t.removeAllToasts();
-        expect(document.getElementById(id1)?.classList.contains('bt-hiding')).toBe(true);
-        expect(document.getElementById(id2)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id1)?.classList.contains('brents-toasts-hiding')).toBe(true);
+        expect(document.getElementById(id2)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('gives simultaneously-visible snackbar regions distinct aria-labels per position', () => {
@@ -1133,19 +1133,19 @@ describe('configurable gap and z-index (#76, #77)', () => {
         warnSpy.mockRestore();
     });
 
-    it('defaults every snackbar\'s --bt-z-index to 10000', () => {
+    it('defaults every snackbar\'s --brents-toasts-z-index to 10000', () => {
         const t = new Toasts();
         const id = t.showToast('1', { duration: 0 });
         const snackbar = document.getElementById(id)!.parentElement!;
-        expect(snackbar.style.getPropertyValue('--bt-z-index')).toBe('10000');
+        expect(snackbar.style.getPropertyValue('--brents-toasts-z-index')).toBe('10000');
     });
 
-    it('configure({ zIndex }) sets the snackbar\'s --bt-z-index custom property', () => {
+    it('configure({ zIndex }) sets the snackbar\'s --brents-toasts-z-index custom property', () => {
         const t = new Toasts();
         t.configure({ zIndex: 5000 });
         const id = t.showToast('1', { duration: 0 });
         const snackbar = document.getElementById(id)!.parentElement!;
-        expect(snackbar.style.getPropertyValue('--bt-z-index')).toBe('5000');
+        expect(snackbar.style.getPropertyValue('--brents-toasts-z-index')).toBe('5000');
     });
 
     it('a later configure({ zIndex }) updates an already-rendered snackbar live, same as locale/aria-label', () => {
@@ -1154,7 +1154,7 @@ describe('configurable gap and z-index (#76, #77)', () => {
         const snackbar = document.getElementById(id)!.parentElement!;
         t.configure({ zIndex: 42 });
         t.showToast('2', { duration: 0 });
-        expect(snackbar.style.getPropertyValue('--bt-z-index')).toBe('42');
+        expect(snackbar.style.getPropertyValue('--brents-toasts-z-index')).toBe('42');
     });
 });
 
@@ -1249,8 +1249,8 @@ describe('multiple instances sharing a snackbar', () => {
         const b = new Toasts();
         const idB1 = b.showToast('b1', { duration: 0 }); // created after idA1, foreign to `a`
         a.showToast('a2', { duration: 0 }); // 2 active toasts >= maxToasts(2) triggers eviction
-        expect(document.getElementById(idA1)?.classList.contains('bt-hiding')).toBe(true);
-        expect(document.getElementById(idB1)?.classList.contains('bt-hiding')).toBe(false);
+        expect(document.getElementById(idA1)?.classList.contains('brents-toasts-hiding')).toBe(true);
+        expect(document.getElementById(idB1)?.classList.contains('brents-toasts-hiding')).toBe(false);
     });
 
     it('removeAllToasts on one instance correctly closes toasts owned by another', () => {
@@ -1267,7 +1267,7 @@ describe('multiple instances sharing a snackbar', () => {
         const b = new Toasts();
         const id = b.showToast('mine', { duration: 0 });
         a.updateToast(id, { message: 'changed' });
-        expect(document.getElementById(id)?.querySelector('.bt-toast-content')?.textContent).toBe('changed');
+        expect(document.getElementById(id)?.querySelector('.brents-toasts-toast-content')?.textContent).toBe('changed');
     });
 
     it('getToastData/setToastData via a different instance read/write the owning instance\'s data', () => {
@@ -1312,16 +1312,16 @@ describe('multiple instances sharing a snackbar', () => {
         const id = b.showToast('mine', { duration: 0 });
 
         a.addToastButton(id, { label: 'Click me', onClick: () => {} });
-        expect(document.getElementById(id)?.querySelectorAll('.bt-toast-action').length).toBe(1);
+        expect(document.getElementById(id)?.querySelectorAll('.brents-toasts-toast-action').length).toBe(1);
 
         a.removeToastButton(id, 0);
-        expect(document.getElementById(id)?.querySelectorAll('.bt-toast-action').length).toBe(0);
+        expect(document.getElementById(id)?.querySelectorAll('.brents-toasts-toast-action').length).toBe(0);
 
         a.addToastDetail(id, 'detail line');
-        expect(document.getElementById(id)?.querySelector('.bt-toast-details')).not.toBeNull();
+        expect(document.getElementById(id)?.querySelector('.brents-toasts-toast-details')).not.toBeNull();
 
         a.removeToastDetail(id, 0);
-        expect(document.getElementById(id)?.querySelector('.bt-toast-details')).toBeNull();
+        expect(document.getElementById(id)?.querySelector('.brents-toasts-toast-details')).toBeNull();
     });
 });
 
@@ -1350,7 +1350,7 @@ describe('locale resolution', () => {
         expect(t.closeButton().label).toBe('Dismiss');
         // The closable row's accessible name (#41) reuses the same translated string.
         const id = t.showToast('x', { closable: true, duration: 0 });
-        expect(document.getElementById(id)!.querySelector('.bt-toast-row')!.getAttribute('aria-label')).toBe('Dismiss');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!.getAttribute('aria-label')).toBe('Dismiss');
     });
 });
 
@@ -1361,9 +1361,9 @@ describe('theme', () => {
         const t = new Toasts();
         t.configure({ theme: { background: '#111', text: '#eee' } });
         const id = t.showToast('x', { duration: 0, theme: { background: '#222' } });
-        const toast = document.getElementById(id)!.querySelector('.bt-toast') as HTMLElement;
-        expect(toast.style.getPropertyValue('--bt-background')).toBe('#222');
-        expect(toast.style.getPropertyValue('--bt-text')).toBe('#eee');
+        const toast = document.getElementById(id)!.querySelector('.brents-toasts-toast') as HTMLElement;
+        expect(toast.style.getPropertyValue('--brents-toasts-background')).toBe('#222');
+        expect(toast.style.getPropertyValue('--brents-toasts-text')).toBe('#eee');
     });
 });
 
@@ -1371,7 +1371,7 @@ describe('icon', () => {
     afterEach(cleanup);
 
     function iconOf(id: string): HTMLElement | null {
-        return document.getElementById(id)!.querySelector('.bt-toast-icon');
+        return document.getElementById(id)!.querySelector('.brents-toasts-toast-icon');
     }
 
     it('renders no icon unless opted into', () => {
@@ -1386,9 +1386,9 @@ describe('icon', () => {
         const el = iconOf(id)!;
         expect(el.getAttribute('aria-hidden')).toBe('true');
         expect(el.querySelector('svg')).not.toBeNull();
-        const row = document.getElementById(id)!.querySelector('.bt-toast-row')!;
+        const row = document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!;
         const children = Array.from(row.children);
-        expect(children.indexOf(el)).toBeLessThan(children.indexOf(row.querySelector('.bt-toast-content')!));
+        expect(children.indexOf(el)).toBeLessThan(children.indexOf(row.querySelector('.brents-toasts-toast-content')!));
     });
 
     it('{ src } renders an <img>', () => {
@@ -1469,7 +1469,7 @@ describe('promise icons', () => {
     afterEach(cleanup);
 
     function iconOf(id: string): HTMLElement | null {
-        return document.getElementById(id)!.querySelector('.bt-toast-icon');
+        return document.getElementById(id)!.querySelector('.brents-toasts-toast-icon');
     }
 
     it('configure({ promiseIcons: true }) shows the built-in spinner while pending, then the success/error icon', async () => {
@@ -1477,20 +1477,20 @@ describe('promise icons', () => {
         t.configure({ promiseIcons: true });
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...', success: 'Done!' });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
-        expect(iconOf(toastId)!.querySelector('svg.bt-toast-icon-spin')).not.toBeNull();
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
+        expect(iconOf(toastId)!.querySelector('svg.brents-toasts-toast-icon-spin')).not.toBeNull();
 
         await Promise.resolve();
         await Promise.resolve();
         expect(iconOf(toastId)!.querySelector('svg')).not.toBeNull();
-        expect(iconOf(toastId)!.querySelector('svg.bt-toast-icon-spin')).toBeNull();
+        expect(iconOf(toastId)!.querySelector('svg.brents-toasts-toast-icon-spin')).toBeNull();
     });
 
     it('renders no promise icons unless promiseIcons is configured', async () => {
         const t = new Toasts();
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...', success: 'Done!' });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
         expect(iconOf(toastId)).toBeNull();
 
         await Promise.resolve();
@@ -1503,7 +1503,7 @@ describe('promise icons', () => {
         t.configure({ promiseIcons: { error: { class: 'my-error-icon' } } });
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...', success: 'Done!' });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
         expect(iconOf(toastId)).toBeNull(); // no `pending` entry given
 
         await Promise.resolve();
@@ -1516,7 +1516,7 @@ describe('promise icons', () => {
         t.configure({ promiseIcons: true });
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...', success: { message: 'Done!', icon: { class: 'my-success-icon' } } });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
         await Promise.resolve();
         await Promise.resolve();
@@ -1528,13 +1528,13 @@ describe('role/aria-live derivation from severity (#56)', () => {
     afterEach(cleanup);
 
     function roleOf(id: string): { role: string | null; ariaLive: string | null } {
-        const toast = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast')!;
+        const toast = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!;
         return { role: toast.getAttribute('role'), ariaLive: toast.getAttribute('aria-live') };
     }
 
     function colorOf(id: string): string {
-        const toastClose = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-close')!;
-        return toastClose.style.getPropertyValue('--data-background');
+        const toastClose = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast-close')!;
+        return toastClose.style.getPropertyValue('--brents-toasts-color');
     }
 
     it('WARNING/ERROR severities get role="alert"/aria-live="assertive"; INFO/SUCCESS get "status"/"polite"', () => {
@@ -1550,7 +1550,7 @@ describe('role/aria-live derivation from severity (#56)', () => {
     it('every toast gets aria-atomic="true", so a screen reader re-announces the whole toast on later updates (#90)', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0 });
-        const toast = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast')!;
+        const toast = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!;
         expect(toast.getAttribute('aria-atomic')).toBe('true');
         // Still set after an update that doesn't touch color/severity/theme - it was already
         // applied at creation and is never removed.
@@ -1610,7 +1610,7 @@ describe('role/aria-live derivation from severity (#56)', () => {
         let resolveFn!: (v: string) => void;
         const p = new Promise<string>((resolve) => { resolveFn = resolve; });
         t.promise(p, { loading: 'Loading...', success: 'Done!' });
-        const id = document.querySelector('.bt-toast-container')!.id;
+        const id = document.querySelector('.brents-toasts-toast-container')!.id;
 
         resolveFn('ok');
         await Promise.resolve();
@@ -1643,12 +1643,12 @@ describe('ToastColor.gradient / radialGradient / conicGradient', () => {
         expect(ToastColor.conicGradient('#28a6f5', '#4bb543', 45)).toBe('conic-gradient(from 45deg, #28a6f5, #4bb543)');
     });
 
-    it('a gradient() string used as a toast color is stored verbatim on --data-background, reaching the accent bar/filled-background CSS unmodified', () => {
+    it('a gradient() string used as a toast color is stored verbatim on --brents-toasts-color, reaching the accent bar/filled-background CSS unmodified', () => {
         const t = new Toasts();
         const grad = ToastColor.gradient('#28a6f5', '#4bb543');
         const id = t.showToast('x', { color: grad, duration: 0 });
-        const toastClose = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-close')!;
-        expect(toastClose.style.getPropertyValue('--data-background')).toBe(grad);
+        const toastClose = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast-close')!;
+        expect(toastClose.style.getPropertyValue('--brents-toasts-color')).toBe(grad);
     });
 });
 
@@ -1656,7 +1656,7 @@ describe('autoDetectSeverity (#118)', () => {
     afterEach(cleanup);
 
     function roleOf(id: string): { role: string | null; ariaLive: string | null } {
-        const toast = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast')!;
+        const toast = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!;
         return { role: toast.getAttribute('role'), ariaLive: toast.getAttribute('aria-live') };
     }
 
@@ -1783,7 +1783,7 @@ describe('button/detail helpers', () => {
         const id = t.showToast('x', { duration: 0, buttons: [{ label: 'A' }] });
         t.addToastButton(id, { label: 'C' });
         t.addToastButton(id, { label: 'B' }, 1);
-        const labels = Array.from(document.getElementById(id)!.querySelectorAll('.bt-toast-actions button')).map(b => b.textContent);
+        const labels = Array.from(document.getElementById(id)!.querySelectorAll('.brents-toasts-toast-actions button')).map(b => b.textContent);
         expect(labels).toEqual(['A', 'B', 'C']);
     });
 
@@ -1791,7 +1791,7 @@ describe('button/detail helpers', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, buttons: [{ label: 'A' }, { label: 'B' }] });
         t.removeToastButton(id, 0);
-        const labels = Array.from(document.getElementById(id)!.querySelectorAll('.bt-toast-actions button')).map(b => b.textContent);
+        const labels = Array.from(document.getElementById(id)!.querySelectorAll('.brents-toasts-toast-actions button')).map(b => b.textContent);
         expect(labels).toEqual(['B']);
     });
 
@@ -1799,11 +1799,11 @@ describe('button/detail helpers', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, details: ['first'] });
         t.addToastDetail(id, 'second');
-        let values = Array.from(document.getElementById(id)!.querySelectorAll('.bt-toast-detail-value')).map(v => v.textContent);
+        let values = Array.from(document.getElementById(id)!.querySelectorAll('.brents-toasts-toast-detail-value')).map(v => v.textContent);
         expect(values).toEqual(['first', 'second']);
 
         t.removeToastDetail(id, 0);
-        values = Array.from(document.getElementById(id)!.querySelectorAll('.bt-toast-detail-value')).map(v => v.textContent);
+        values = Array.from(document.getElementById(id)!.querySelectorAll('.brents-toasts-toast-detail-value')).map(v => v.textContent);
         expect(values).toEqual(['second']);
     });
 });
@@ -1995,7 +1995,7 @@ describe('layouts', () => {
     afterEach(cleanup);
 
     function layoutOf(id: string): string | undefined {
-        return document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast')!.dataset.btLayout;
+        return document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!.dataset.brentsToastsLayout;
     }
 
     it('defaults to ToastLayout.DEFAULT when unset', () => {
@@ -2004,7 +2004,7 @@ describe('layouts', () => {
         expect(layoutOf(id)).toBe(ToastLayout.DEFAULT);
     });
 
-    it('stamps data-bt-layout from an explicit layout option', () => {
+    it('stamps data-brents-toasts-layout from an explicit layout option', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, layout: ToastLayout.PROMINENT });
         expect(layoutOf(id)).toBe(ToastLayout.PROMINENT);
@@ -2049,8 +2049,8 @@ describe('layouts', () => {
         t.updateToast(id, { layout: ToastLayout.PROMINENT });
         expect(layoutOf(id)).toBe(ToastLayout.PROMINENT);
         const toast = document.getElementById(id)!;
-        expect(toast.querySelector('.bt-toast-message')!.textContent).toBe('x');
-        expect(toast.querySelectorAll('.bt-toast-action').length).toBe(1);
+        expect(toast.querySelector('.brents-toasts-toast-message')!.textContent).toBe('x');
+        expect(toast.querySelectorAll('.brents-toasts-toast-action').length).toBe(1);
     });
 });
 
@@ -2058,17 +2058,17 @@ describe('modifiers', () => {
     afterEach(cleanup);
 
     function modifiersOf(id: string): string[] {
-        const attr = document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast')!.dataset.btModifiers;
+        const attr = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!.dataset.brentsToastsModifiers;
         return attr ? attr.split(' ') : [];
     }
 
-    it('defaults to no data-bt-modifiers attribute when unset and layout implies none', () => {
+    it('defaults to no data-brents-toasts-modifiers attribute when unset and layout implies none', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0 });
-        expect(document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast')!.dataset.btModifiers).toBeUndefined();
+        expect(document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!.dataset.brentsToastsModifiers).toBeUndefined();
     });
 
-    it('stamps data-bt-modifiers from an explicit modifiers option', () => {
+    it('stamps data-brents-toasts-modifiers from an explicit modifiers option', () => {
         const t = new Toasts();
         const id = t.showToast('x', { duration: 0, modifiers: [ToastModifier.COMPACT, ToastModifier.STACKED_ACTIONS] });
         expect(modifiersOf(id).sort()).toEqual(['compact', 'stacked-actions']);
@@ -2125,7 +2125,7 @@ describe('modifiers', () => {
         t.updateToast(id, { modifiers: [ToastModifier.COMPACT] });
         expect(modifiersOf(id)).toEqual(['compact']);
         t.updateToast(id, { modifiers: [] });
-        expect(document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast')!.dataset.btModifiers).toBeUndefined();
+        expect(document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!.dataset.brentsToastsModifiers).toBeUndefined();
     });
 
     it('updateToast() re-resolves modifiers when only layout changes, without needing modifiers in the same patch', () => {
@@ -2167,17 +2167,17 @@ describe('clearBySource', () => {
 
         t.clearBySource('upload');
 
-        expect(document.getElementById(upload1)?.classList.contains('bt-hiding')).toBe(true);
-        expect(document.getElementById(upload2)?.classList.contains('bt-hiding')).toBe(true);
-        expect(document.getElementById(other)?.classList.contains('bt-hiding')).toBeFalsy();
-        expect(document.getElementById(unsourced)?.classList.contains('bt-hiding')).toBeFalsy();
+        expect(document.getElementById(upload1)?.classList.contains('brents-toasts-hiding')).toBe(true);
+        expect(document.getElementById(upload2)?.classList.contains('brents-toasts-hiding')).toBe(true);
+        expect(document.getElementById(other)?.classList.contains('brents-toasts-hiding')).toBeFalsy();
+        expect(document.getElementById(unsourced)?.classList.contains('brents-toasts-hiding')).toBeFalsy();
     });
 
     it('is a no-op when nothing matches the given source', () => {
         const t = new Toasts();
         const id = t.showToast('1', { duration: 0, source: 'chat' });
         t.clearBySource('upload');
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBeFalsy();
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBeFalsy();
     });
 
     it('via a different instance still dismisses toasts owned by another instance', () => {
@@ -2211,11 +2211,11 @@ describe('getVisibleToastIds', () => {
         expect(bottom).not.toContain(id2);
     });
 
-    it('excludes bt-hiding (exit-animating) toasts', () => {
+    it('excludes brents-toasts-hiding (exit-animating) toasts', () => {
         const t = new Toasts();
         const id = t.showToast('a', { duration: 0 });
         t.removeToast(id);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
         expect(t.getVisibleToastIds()).not.toContain(id);
     });
 });
@@ -2226,7 +2226,7 @@ describe('ToastButton.disabled', () => {
     it('renders the button in a disabled state when disabled: true', () => {
         const t = new Toasts();
         const id = t.showToast('m', { duration: 0, buttons: [{ label: 'Go', disabled: true }] });
-        const btn = document.getElementById(id)!.querySelector<HTMLButtonElement>('.bt-toast-action');
+        const btn = document.getElementById(id)!.querySelector<HTMLButtonElement>('.brents-toasts-toast-action');
         expect(btn?.disabled).toBe(true);
     });
 
@@ -2236,7 +2236,7 @@ describe('ToastButton.disabled', () => {
             { label: 'Disabled', disabled: true },
             { label: 'Enabled' },
         ] });
-        const btns = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.bt-toast-action'));
+        const btns = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-action'));
         expect(btns[0].disabled).toBe(true);
         expect(btns[1].disabled).toBe(false);
     });
@@ -2249,11 +2249,11 @@ describe('confirmButton', () => {
     });
 
     function actionLabels(id: string): (string | null)[] {
-        return Array.from(document.getElementById(id)!.querySelectorAll('.bt-toast-actions button')).map(b => b.textContent);
+        return Array.from(document.getElementById(id)!.querySelectorAll('.brents-toasts-toast-actions button')).map(b => b.textContent);
     }
 
     function clickAction(id: string, label: string): void {
-        const btn = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.bt-toast-actions button'))
+        const btn = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-actions button'))
             .find(b => b.textContent === label);
         btn!.click();
     }
@@ -2266,7 +2266,7 @@ describe('confirmButton', () => {
         expect(actionLabels(id)).toEqual(['Delete']);
         clickAction(id, 'Delete');
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Are you sure?');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Are you sure?');
         expect(actionLabels(id)).toEqual(['Yes', 'No']);
         expect(onConfirm).not.toHaveBeenCalled();
     });
@@ -2279,7 +2279,7 @@ describe('confirmButton', () => {
         clickAction(id, 'Delete');
         clickAction(id, 'No');
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('3 items selected.');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('3 items selected.');
         expect(actionLabels(id)).toEqual(['Delete']);
         expect(onConfirm).not.toHaveBeenCalled();
     });
@@ -2294,11 +2294,11 @@ describe('confirmButton', () => {
         clickAction(id, 'Yes');
 
         expect(onConfirm).toHaveBeenCalledTimes(1);
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Done');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Done');
         expect(actionLabels(id)).toEqual([]);
 
         await vi.advanceTimersByTimeAsync(2000);
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('3 items selected.');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('3 items selected.');
         expect(actionLabels(id)).toEqual(['Delete']);
     });
 
@@ -2311,14 +2311,14 @@ describe('confirmButton', () => {
         clickAction(id, 'Delete');
         clickAction(id, 'Yes');
 
-        const buttons = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.bt-toast-actions button'));
+        const buttons = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-actions button'));
         expect(buttons.every(b => b.disabled)).toBe(true);
 
         resolveConfirm!();
         await Promise.resolve();
         await Promise.resolve();
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('x');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('x');
         expect(actionLabels(id)).toEqual(['Delete']);
     });
 
@@ -2329,7 +2329,7 @@ describe('confirmButton', () => {
         clickAction(id, 'Delete');
         clickAction(id, 'Yes');
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('x');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('x');
         expect(actionLabels(id)).toEqual(['Delete']);
     });
 
@@ -2341,7 +2341,7 @@ describe('confirmButton', () => {
         });
 
         clickAction(id, 'Delete');
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Really delete?');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Really delete?');
         expect(actionLabels(id)).toEqual(['Confirm', 'Cancel']);
     });
 
@@ -2360,7 +2360,7 @@ describe('confirmButton', () => {
     });
 
     function colorOf(id: string): string {
-        return document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-close')!.style.getPropertyValue('--data-background');
+        return document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast-close')!.style.getPropertyValue('--brents-toasts-color');
     }
 
     it('confirmColor/pendingColor/doneColor swap the toast color per step, "No" restores the original', async () => {
@@ -2419,14 +2419,14 @@ describe('confirmButton', () => {
         clickAction(id, 'Delete');
         clickAction(id, 'Yes');
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Processing...');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Processing...');
         expect(actionLabels(id)).toEqual([]);
 
         resolveConfirm!();
         await Promise.resolve();
         await Promise.resolve();
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('x');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('x');
         expect(actionLabels(id)).toEqual(['Delete']);
     });
 
@@ -2440,11 +2440,11 @@ describe('confirmButton', () => {
 
         clickAction(id, 'Delete');
         clickAction(id, 'Yes');
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Deleted!');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Deleted!');
         expect(document.getElementById(id)).not.toBeNull();
 
         await vi.advanceTimersByTimeAsync(500);
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
         // removeToast() itself still runs the exit animation (300ms for the default
         // SLIDE animation) before actually detaching the element from the DOM.
         await vi.advanceTimersByTimeAsync(300);
@@ -2461,7 +2461,7 @@ describe('confirmButton', () => {
 
         clickAction(id, 'Delete');
         clickAction(id, 'Yes');
-        expect(document.getElementById(id)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(id)?.classList.contains('brents-toasts-hiding')).toBe(true);
         await vi.advanceTimersByTimeAsync(300);
         expect(document.getElementById(id)).toBeNull();
     });
@@ -2481,7 +2481,7 @@ describe('confirmButton', () => {
         await Promise.resolve();
 
         expect(document.getElementById(id)).not.toBeNull();
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('x');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('x');
         expect(actionLabels(id)).toEqual(['Delete']);
         warn.mockRestore();
     });
@@ -2499,8 +2499,8 @@ describe('title-only / undefined message (#26)', () => {
         const t = new Toasts();
         const id = new ToastBuilder(undefined, t).withTitle('some title').show();
         const el = document.getElementById(id)!;
-        expect(el.querySelector('.bt-toast-title')?.textContent).toBe('some title');
-        expect(el.querySelector('.bt-toast-message')?.textContent).toBe('');
+        expect(el.querySelector('.brents-toasts-toast-title')?.textContent).toBe('some title');
+        expect(el.querySelector('.brents-toasts-toast-message')?.textContent).toBe('');
     });
 
     it('renderTextWithBreaks-backed fields tolerate an undefined value directly via showToast', () => {
@@ -2516,14 +2516,14 @@ describe('withX(boolean) builder defaults (#28)', () => {
         const t = new Toasts();
         expect(t.config.allowHtml).toBe(false);
         const id = new ToastBuilder('<b>x</b>', t).withAllowHtml().show();
-        expect(document.getElementById(id)!.querySelector('.bt-toast-message b')).not.toBeNull();
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-message b')).not.toBeNull();
     });
 
     it('withClosable()/withPauseOnHover()/withAllowLineBreaks() with no argument all default to true', () => {
         const t = new Toasts();
         const id = new ToastBuilder('x', t).withClosable().withPauseOnHover().withAllowLineBreaks().withDuration(0).show();
-        const row = document.getElementById(id)!.querySelector('.bt-toast-row')!;
-        expect(row.classList.contains('bt-closable')).toBe(true);
+        const row = document.getElementById(id)!.querySelector('.brents-toasts-toast-row')!;
+        expect(row.classList.contains('brents-toasts-closable')).toBe(true);
     });
 });
 
@@ -2533,9 +2533,9 @@ describe('titleMode (#27)', () => {
     it('defaults to stacked: title is a sibling block before the message', () => {
         const t = new Toasts();
         const id = t.showToast('body', { title: 'Head', duration: 0 });
-        const content = document.getElementById(id)!.querySelector('.bt-toast-content')!;
-        const title = content.querySelector('.bt-toast-title')!;
-        const message = content.querySelector('.bt-toast-message')!;
+        const content = document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!;
+        const title = content.querySelector('.brents-toasts-toast-title')!;
+        const message = content.querySelector('.brents-toasts-toast-message')!;
         expect(title.tagName).toBe('DIV');
         expect(message.contains(title)).toBe(false);
         expect(message.textContent).toBe('body');
@@ -2544,22 +2544,22 @@ describe('titleMode (#27)', () => {
     it('titleMode: "inline" renders the title as a bold lead-in inside the message', () => {
         const t = new Toasts();
         const id = t.showToast('body', { title: 'Head', titleMode: 'inline', duration: 0 });
-        const content = document.getElementById(id)!.querySelector('.bt-toast-content')!;
-        const message = content.querySelector('.bt-toast-message')!;
-        const inlineTitle = message.querySelector('b.bt-toast-title')!;
+        const content = document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!;
+        const message = content.querySelector('.brents-toasts-toast-message')!;
+        const inlineTitle = message.querySelector('b.brents-toasts-toast-title')!;
         expect(inlineTitle).not.toBeNull();
         expect(inlineTitle.textContent).toBe('Head');
         expect(message.textContent).toBe('Head body');
-        // No separate stacked title block - the only .bt-toast-title in the
-        // whole content is the inline one nested inside .bt-toast-message.
-        expect(content.querySelectorAll('.bt-toast-title').length).toBe(1);
-        expect(message.contains(content.querySelector('.bt-toast-title')!)).toBe(true);
+        // No separate stacked title block - the only .brents-toasts-toast-title in the
+        // whole content is the inline one nested inside .brents-toasts-toast-message.
+        expect(content.querySelectorAll('.brents-toasts-toast-title').length).toBe(1);
+        expect(message.contains(content.querySelector('.brents-toasts-toast-title')!)).toBe(true);
     });
 
     it('titleMode never lets title HTML through, even inline', () => {
         const t = new Toasts();
         const id = t.showToast('msg', { title: '<b>bold</b>', titleMode: 'inline', allowHtml: true, duration: 0 });
-        const inlineTitle = document.getElementById(id)!.querySelector('b.bt-toast-title')!;
+        const inlineTitle = document.getElementById(id)!.querySelector('b.brents-toasts-toast-title')!;
         expect(inlineTitle.querySelector('b')).toBeNull();
         expect(inlineTitle.textContent).toBe('<b>bold</b>');
     });
@@ -2568,28 +2568,28 @@ describe('titleMode (#27)', () => {
         const t = new Toasts();
         t.configure({ titleMode: 'inline' });
         const id1 = t.showToast('body', { title: 'Head', duration: 0 });
-        expect(document.getElementById(id1)!.querySelector('.bt-toast-message b.bt-toast-title')).not.toBeNull();
+        expect(document.getElementById(id1)!.querySelector('.brents-toasts-toast-message b.brents-toasts-toast-title')).not.toBeNull();
 
         const id2 = new ToastBuilder('body', t).withTitle('Head', 'stacked').withDuration(0).show();
         const el2 = document.getElementById(id2)!;
-        const title2 = el2.querySelector('.bt-toast-title')!;
+        const title2 = el2.querySelector('.brents-toasts-toast-title')!;
         expect(title2).not.toBeNull();
-        expect(el2.querySelector('.bt-toast-message')!.contains(title2)).toBe(false);
+        expect(el2.querySelector('.brents-toasts-toast-message')!.contains(title2)).toBe(false);
     });
 
     it('updateToast({ titleMode }) rebuilds the content in the new mode', () => {
         const t = new Toasts();
         const id = t.showToast('body', { title: 'Head', duration: 0 });
         t.updateToast(id, { titleMode: 'inline' });
-        const content = document.getElementById(id)!.querySelector('.bt-toast-content')!;
-        expect(content.querySelector('.bt-toast-message b.bt-toast-title')).not.toBeNull();
+        const content = document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!;
+        expect(content.querySelector('.brents-toasts-toast-message b.brents-toasts-toast-title')).not.toBeNull();
     });
 
     it('ToastBuilder.withTitleMode() sets titleMode independently of withTitle()', () => {
         const t = new Toasts();
         const id = new ToastBuilder('body', t).withTitle('Head').withTitleMode('inline').withDuration(0).show();
-        const content = document.getElementById(id)!.querySelector('.bt-toast-content')!;
-        expect(content.querySelector('.bt-toast-message b.bt-toast-title')).not.toBeNull();
+        const content = document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!;
+        expect(content.querySelector('.brents-toasts-toast-message b.brents-toasts-toast-title')).not.toBeNull();
     });
 });
 
@@ -2597,7 +2597,7 @@ describe('transition', () => {
     afterEach(() => { vi.useRealTimers(); cleanup(); });
 
     function toastOf(id: string): HTMLElement {
-        return document.getElementById(id)!.querySelector('.bt-toast') as HTMLElement;
+        return document.getElementById(id)!.querySelector('.brents-toasts-toast') as HTMLElement;
     }
 
     it('defers the DOM update behind a fade when transition: FADE, instead of applying it instantly', () => {
@@ -2609,11 +2609,11 @@ describe('transition', () => {
         t.updateToast(id, { message: 'Updated', transition: ToastTransition.FADE });
 
         // Not applied yet - still mid fade-out.
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Original');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Original');
         expect(toast.style.opacity).toBe('0');
 
         vi.advanceTimersByTime(150);
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Updated');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Updated');
         expect(toast.style.opacity).toBe('1');
     });
 
@@ -2624,7 +2624,7 @@ describe('transition', () => {
 
         t.updateToast(id, { message: 'Updated' });
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Updated');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Updated');
         expect(toast.style.opacity).toBe('');
     });
 
@@ -2635,7 +2635,7 @@ describe('transition', () => {
 
         t.updateToast(id, { message: 'Updated', transition: ToastTransition.NONE });
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Updated');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Updated');
         expect(toast.style.opacity).toBe('');
     });
 
@@ -2660,7 +2660,7 @@ describe('transition', () => {
         t.updateToast(id, { message: 'Updated', transition: ToastTransition.SHAKE_LR });
 
         // Applied right away - shake plays over the new content, doesn't hide it first.
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Updated');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Updated');
         expect(toast.style.transform).toBe('translateX(-8px)');
 
         vi.advanceTimersByTime(7 * 60);
@@ -2690,7 +2690,7 @@ describe('transition', () => {
         t.updateToast(id, { message: 'Updated', transition: 'custom-test' });
 
         expect(runSpy).toHaveBeenCalledTimes(1);
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Updated');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Updated');
     });
 });
 
@@ -2698,7 +2698,7 @@ describe('playToastTransition', () => {
     afterEach(() => { vi.useRealTimers(); cleanup(); });
 
     function toastOf(id: string): HTMLElement {
-        return document.getElementById(id)!.querySelector('.bt-toast') as HTMLElement;
+        return document.getElementById(id)!.querySelector('.brents-toasts-toast') as HTMLElement;
     }
 
     it('plays SHAKE_LR on the toast card with no content change', () => {
@@ -2709,7 +2709,7 @@ describe('playToastTransition', () => {
 
         t.playToastTransition(id, ToastTransition.SHAKE_LR);
 
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Original');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Original');
         expect(toast.style.transform).toBe('translateX(-8px)');
 
         vi.advanceTimersByTime(7 * 60);
@@ -2727,7 +2727,7 @@ describe('playToastTransition', () => {
 
         vi.advanceTimersByTime(150);
         expect(toast.style.opacity).toBe('1');
-        expect(document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent).toBe('Original');
+        expect(document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Original');
     });
 
     it('is a no-op for a nonexistent id', () => {
@@ -2805,7 +2805,7 @@ describe('getToastState (#68)', () => {
         const id = t.showToast('x', { duration: 0, details: ['d1'] });
         expect(t.getToastState(id)!.detailsOpen).toBe(false);
 
-        (document.getElementById(id)!.querySelector('.bt-toast-actions button') as HTMLButtonElement).click();
+        (document.getElementById(id)!.querySelector('.brents-toasts-toast-actions button') as HTMLButtonElement).click();
         expect(t.getToastState(id)!.detailsOpen).toBe(true);
     });
 
@@ -2854,7 +2854,7 @@ describe('getToastState (#68)', () => {
         const id = t.showToast('x', { duration: 0, buttons: [t.stepButton([{ label: 'Copy' }, { label: 'Copied!' }])] });
         expect(t.getToastState(id)!.inStepAction).toBe(false);
 
-        (document.getElementById(id)!.querySelector('.bt-toast-action') as HTMLButtonElement).click();
+        (document.getElementById(id)!.querySelector('.brents-toasts-toast-action') as HTMLButtonElement).click();
         expect(t.getToastState(id)!.inStepAction).toBe(true);
     });
 
@@ -2866,7 +2866,7 @@ describe('getToastState (#68)', () => {
             buttons: [t.stepButton([{ label: 'Go', onClick: () => new Promise<void>(resolve => { resolveStep = resolve; }) }, { label: 'Done' }])],
         });
 
-        (document.getElementById(id)!.querySelector('.bt-toast-action') as HTMLButtonElement).click();
+        (document.getElementById(id)!.querySelector('.brents-toasts-toast-action') as HTMLButtonElement).click();
         expect(t.getToastState(id)!.inStepAction).toBe(true);
 
         resolveStep!();
@@ -2882,7 +2882,7 @@ describe('getToastState (#68)', () => {
         const id = t.showToast('x', { duration: 0, buttons: [t.confirmButton('Delete', onConfirm, { doneMessage: null })] });
 
         const click = (label: string) => {
-            const btn = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.bt-toast-action'))
+            const btn = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-action'))
                 .find(b => b.textContent === label)!;
             btn.click();
         };
@@ -2911,10 +2911,10 @@ describe('promise', () => {
     afterEach(cleanup);
 
     function messageOf(id: string): string | null {
-        return document.getElementById(id)!.querySelector('.bt-toast-content')!.textContent;
+        return document.getElementById(id)!.querySelector('.brents-toasts-toast-content')!.textContent;
     }
     function colorOf(id: string): string {
-        return document.getElementById(id)!.querySelector<HTMLElement>('.bt-toast-close')!.style.getPropertyValue('--data-background');
+        return document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast-close')!.style.getPropertyValue('--brents-toasts-color');
     }
 
     it('shows the loading message as a sticky toast, then patches it to success on resolve', async () => {
@@ -2925,7 +2925,7 @@ describe('promise', () => {
         const returned = t.promise(p, { loading: 'Loading...', success: (data) => `Got ${data}` });
         expect(returned).toBe(p);
 
-        const toastId = document.querySelector('.bt-toast-container')!.id;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
         expect(messageOf(toastId)).toBe('Loading...');
         expect(t.getToastTimer(toastId)).toBeNull(); // sticky while pending
 
@@ -2944,7 +2944,7 @@ describe('promise', () => {
         p.catch(() => {}); // the returned promise is the caller's to handle
 
         t.promise(p, { loading: 'Loading...', error: (err) => `Failed: ${(err as Error).message}` });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
         reject(new Error('boom'));
         await Promise.resolve();
@@ -2958,20 +2958,20 @@ describe('promise', () => {
         const t = new Toasts();
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...' });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
         await Promise.resolve();
         await Promise.resolve();
 
-        expect(document.getElementById(toastId)?.classList.contains('bt-hiding')).toBe(true);
+        expect(document.getElementById(toastId)?.classList.contains('brents-toasts-hiding')).toBe(true);
     });
 
     it('accepts a plain string/object for loading and success/error alike', async () => {
         const t = new Toasts();
         const p = Promise.resolve('x');
         t.promise(p, { loading: { message: 'Loading...', closable: false }, success: 'Done!' });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
-        expect(document.getElementById(toastId)!.querySelector('.bt-toast-row')?.classList.contains('bt-closable')).toBe(false);
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
+        expect(document.getElementById(toastId)!.querySelector('.brents-toasts-toast-row')?.classList.contains('brents-toasts-closable')).toBe(false);
 
         await Promise.resolve();
         await Promise.resolve();
@@ -2982,13 +2982,13 @@ describe('promise', () => {
         const t = new Toasts();
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...', success: { message: 'Done!', color: ToastColor.WARNING } }, { closable: false });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
-        expect(document.getElementById(toastId)!.querySelector('.bt-toast-row')?.classList.contains('bt-closable')).toBe(false);
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
+        expect(document.getElementById(toastId)!.querySelector('.brents-toasts-toast-row')?.classList.contains('brents-toasts-closable')).toBe(false);
 
         await Promise.resolve();
         await Promise.resolve();
         expect(colorOf(toastId)).toBe(ToastColor.WARNING);
-        expect(document.getElementById(toastId)!.querySelector('.bt-toast-row')?.classList.contains('bt-closable')).toBe(false);
+        expect(document.getElementById(toastId)!.querySelector('.brents-toasts-toast-row')?.classList.contains('brents-toasts-closable')).toBe(false);
     });
 
     it('crossfades the loading -> success patch when transition: FADE is set on the outcome', async () => {
@@ -2996,8 +2996,8 @@ describe('promise', () => {
         const t = new Toasts();
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...', success: { message: 'Done!', transition: ToastTransition.FADE } });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
-        const toast = document.getElementById(toastId)!.querySelector('.bt-toast') as HTMLElement;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
+        const toast = document.getElementById(toastId)!.querySelector('.brents-toasts-toast') as HTMLElement;
 
         await vi.advanceTimersByTimeAsync(0); // flush the promise's .then microtask
 
@@ -3019,7 +3019,7 @@ describe('promise', () => {
             const t = new Toasts();
             const p = new Promise<string>(() => {}); // never settles
             t.promise(p, { loading: 'Loading...', timeout: 'Timed out' });
-            const toastId = document.querySelector('.bt-toast-container')!.id;
+            const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
             await vi.advanceTimersByTimeAsync(1_000_000);
             expect(messageOf(toastId)).toBe('Loading...');
@@ -3030,7 +3030,7 @@ describe('promise', () => {
             const t = new Toasts();
             const p = new Promise<string>(() => {}); // never settles
             t.promise(p, { loading: 'Loading...', timeout: () => 'Taking too long' }, { timeout: 5000 });
-            const toastId = document.querySelector('.bt-toast-container')!.id;
+            const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
             await vi.advanceTimersByTimeAsync(5000);
             expect(messageOf(toastId)).toBe('Taking too long');
@@ -3042,10 +3042,10 @@ describe('promise', () => {
             const t = new Toasts();
             const p = new Promise<string>(() => {});
             t.promise(p, { loading: 'Loading...' }, { timeout: 5000 });
-            const toastId = document.querySelector('.bt-toast-container')!.id;
+            const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
             await vi.advanceTimersByTimeAsync(5000);
-            expect(document.getElementById(toastId)?.classList.contains('bt-hiding')).toBe(true);
+            expect(document.getElementById(toastId)?.classList.contains('brents-toasts-hiding')).toBe(true);
         });
 
         it('falls back to configure()\'s promiseTimeout when options.timeout is unset', async () => {
@@ -3054,7 +3054,7 @@ describe('promise', () => {
             t.configure({ promiseTimeout: 3000 });
             const p = new Promise<string>(() => {});
             t.promise(p, { loading: 'Loading...', timeout: 'Timed out' });
-            const toastId = document.querySelector('.bt-toast-container')!.id;
+            const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
             await vi.advanceTimersByTimeAsync(3000);
             expect(messageOf(toastId)).toBe('Timed out');
@@ -3067,7 +3067,7 @@ describe('promise', () => {
             // duration: 0 keeps the success toast sticky so this test can advance past the
             // (now-cleared) timeout without the default auto-dismiss timer removing it first.
             t.promise(p, { loading: 'Loading...', success: { message: 'Done!', duration: 0 }, timeout: 'Timed out' }, { timeout: 5000 });
-            const toastId = document.querySelector('.bt-toast-container')!.id;
+            const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
             await vi.advanceTimersByTimeAsync(0);
             expect(messageOf(toastId)).toBe('Done!');
@@ -3082,7 +3082,7 @@ describe('promise', () => {
             let resolve!: (v: string) => void;
             const p = new Promise<string>(r => { resolve = r; });
             t.promise(p, { loading: 'Loading...', success: 'Done!', timeout: 'Timed out' }, { timeout: 5000 });
-            const toastId = document.querySelector('.bt-toast-container')!.id;
+            const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
             await vi.advanceTimersByTimeAsync(5000);
             expect(messageOf(toastId)).toBe('Timed out');
@@ -3114,7 +3114,7 @@ describe('error handling / dev diagnostics', () => {
             duration: 0,
             buttons: [{ label: 'Go', onClick: () => { throw new Error('boom'); } }],
         });
-        const button = document.getElementById(id)!.querySelector<HTMLButtonElement>('.bt-toast-action')!;
+        const button = document.getElementById(id)!.querySelector<HTMLButtonElement>('.brents-toasts-toast-action')!;
         expect(() => button.click()).not.toThrow();
         expect(warnSpy).toHaveBeenCalledTimes(1);
         warnSpy.mockRestore();
@@ -3125,13 +3125,13 @@ describe('error handling / dev diagnostics', () => {
         const t = new Toasts();
         const p = Promise.resolve('x');
         t.promise(p, { loading: 'Loading...', success: () => { throw new Error('boom'); } });
-        const toastId = document.querySelector('.bt-toast-container')!.id;
+        const toastId = document.querySelector('.brents-toasts-toast-container')!.id;
 
         await Promise.resolve();
         await Promise.resolve();
 
         expect(warnSpy).toHaveBeenCalledTimes(1);
-        expect(document.getElementById(toastId)!.querySelector('.bt-toast-content')!.textContent).toBe('Loading...');
+        expect(document.getElementById(toastId)!.querySelector('.brents-toasts-toast-content')!.textContent).toBe('Loading...');
         warnSpy.mockRestore();
     });
 
@@ -3152,8 +3152,8 @@ describe('error handling / dev diagnostics', () => {
         t.configure({ maxToasts: 7 });
         t.configurePosition(ToastPosition.TOP_RIGHT, { maxToasts: 0 });
         for (let i = 0; i < 8; i++) t.showToast(`toast ${i}`, { duration: 0, position: ToastPosition.TOP_RIGHT });
-        const snackbar = document.querySelector('.bt-snackbar[data-position="top-right"]')!;
-        const active = Array.from(snackbar.children).filter(c => !c.classList.contains('bt-hiding'));
+        const snackbar = document.querySelector('.brents-toasts-snackbar[data-position="top-right"]')!;
+        const active = Array.from(snackbar.children).filter(c => !c.classList.contains('brents-toasts-hiding'));
         expect(active.length).toBe(7); // fell back to the global maxToasts, not unbounded
         expect(warnSpy).toHaveBeenCalledTimes(1);
         warnSpy.mockRestore();
@@ -3194,9 +3194,9 @@ describe('headless / unstyled mode: configure({ injectStyles, injectLayoutStyles
     // Both injected <style> tags are single document-wide resources (not per-instance, see
     // _appendStyle/_appendStyleSheet), so they must be cleared before *and* after each test
     // here regardless of what other describe blocks in this file did first.
+    const styleTag = (kind: 'styles' | 'layout') => document.querySelector(`style[data-brents-toasts-styles="${kind}"]`);
     const clearInjectedStyles = () => {
-        document.getElementById('toasts-styles')?.remove();
-        document.getElementById('toasts-layout-styles')?.remove();
+        document.querySelectorAll('style[data-brents-toasts-styles]').forEach((el) => el.remove());
     };
     beforeEach(clearInjectedStyles);
     afterEach(clearInjectedStyles);
@@ -3204,45 +3204,45 @@ describe('headless / unstyled mode: configure({ injectStyles, injectLayoutStyles
     it('injects both toasts.css and toasts-layout.css on first showToast() by default', () => {
         const t = new Toasts();
         t.showToast('x', { duration: 0 });
-        expect(document.getElementById('toasts-styles')).not.toBeNull();
-        expect(document.getElementById('toasts-layout-styles')).not.toBeNull();
+        expect(styleTag('styles')).not.toBeNull();
+        expect(styleTag('layout')).not.toBeNull();
     });
 
     it('configure({ injectStyles: false }) before the first showToast() skips only the toast-card CSS', () => {
         const t = new Toasts();
         t.configure({ injectStyles: false });
         t.showToast('x', { duration: 0 });
-        expect(document.getElementById('toasts-styles')).toBeNull();
-        expect(document.getElementById('toasts-layout-styles')).not.toBeNull();
+        expect(styleTag('styles')).toBeNull();
+        expect(styleTag('layout')).not.toBeNull();
     });
 
     it('configure({ injectLayoutStyles: false }) before the first showToast() skips only the positioning CSS', () => {
         const t = new Toasts();
         t.configure({ injectLayoutStyles: false });
         t.showToast('x', { duration: 0 });
-        expect(document.getElementById('toasts-styles')).not.toBeNull();
-        expect(document.getElementById('toasts-layout-styles')).toBeNull();
+        expect(styleTag('styles')).not.toBeNull();
+        expect(styleTag('layout')).toBeNull();
     });
 
     it('configure({ injectStyles: false, injectLayoutStyles: false }) skips both', () => {
         const t = new Toasts();
         t.configure({ injectStyles: false, injectLayoutStyles: false });
         t.showToast('x', { duration: 0 });
-        expect(document.getElementById('toasts-styles')).toBeNull();
-        expect(document.getElementById('toasts-layout-styles')).toBeNull();
+        expect(styleTag('styles')).toBeNull();
+        expect(styleTag('layout')).toBeNull();
     });
 
     it('does not retroactively remove a stylesheet another instance already injected', () => {
         const a = new Toasts();
         a.showToast('x', { duration: 0 });
-        expect(document.getElementById('toasts-styles')).not.toBeNull();
-        expect(document.getElementById('toasts-layout-styles')).not.toBeNull();
+        expect(styleTag('styles')).not.toBeNull();
+        expect(styleTag('layout')).not.toBeNull();
 
         const b = new Toasts();
         b.configure({ injectStyles: false, injectLayoutStyles: false });
         b.showToast('y', { duration: 0 });
-        expect(document.getElementById('toasts-styles')).not.toBeNull();
-        expect(document.getElementById('toasts-layout-styles')).not.toBeNull();
+        expect(styleTag('styles')).not.toBeNull();
+        expect(styleTag('layout')).not.toBeNull();
     });
 
     it('class names/DOM structure stay the same public styling surface with both false', () => {
@@ -3250,9 +3250,9 @@ describe('headless / unstyled mode: configure({ injectStyles, injectLayoutStyles
         t.configure({ injectStyles: false, injectLayoutStyles: false });
         const id = t.showToast('x', { duration: 0, closable: true });
         const el = document.getElementById(id)!;
-        expect(el.classList.contains('bt-toast-container')).toBe(true);
-        expect(el.querySelector('.bt-toast-row')).not.toBeNull();
-        expect(el.querySelector('.bt-toast-close')).not.toBeNull();
+        expect(el.classList.contains('brents-toasts-toast-container')).toBe(true);
+        expect(el.querySelector('.brents-toasts-toast-row')).not.toBeNull();
+        expect(el.querySelector('.brents-toasts-toast-close')).not.toBeNull();
     });
 });
 
@@ -3469,7 +3469,7 @@ describe('close/remove events + dismissal reason (#73)', () => {
     });
 
     function clickAction(id: string, label: string): void {
-        const btn = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.bt-toast-actions button'))
+        const btn = Array.from(document.getElementById(id)!.querySelectorAll<HTMLButtonElement>('.brents-toasts-toast-actions button'))
             .find(b => b.textContent === label);
         btn!.click();
     }
@@ -3481,7 +3481,7 @@ describe('close/remove events + dismissal reason (#73)', () => {
 
         const onCloseClick = vi.fn();
         const clickId = t.showToast('x', { duration: 0, animation: ToastAnimation.NONE, onClose: onCloseClick });
-        document.getElementById(clickId)!.querySelector('.bt-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        document.getElementById(clickId)!.querySelector('.brents-toasts-toast-row')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(onCloseClick).toHaveBeenCalledWith('user');
         expect(closeEvent).toHaveBeenLastCalledWith({ id: clickId, reason: 'user' });
 
@@ -3489,7 +3489,7 @@ describe('close/remove events + dismissal reason (#73)', () => {
         const buttonId = t.showToast('x', {
             duration: 0, animation: ToastAnimation.NONE, onClose: onCloseButton, buttons: [t.closeButton()],
         });
-        (document.getElementById(buttonId)!.querySelector('.bt-toast-actions button') as HTMLButtonElement).click();
+        (document.getElementById(buttonId)!.querySelector('.brents-toasts-toast-actions button') as HTMLButtonElement).click();
         expect(onCloseButton).toHaveBeenCalledWith('user');
         expect(closeEvent).toHaveBeenLastCalledWith({ id: buttonId, reason: 'user' });
 
@@ -3537,7 +3537,7 @@ describe('close/remove events + dismissal reason (#73)', () => {
         const closeEvent = vi.fn();
         t.on('close', closeEvent);
         t.promise(Promise.resolve('x'), { loading: 'Loading...' });
-        const id = document.querySelector('.bt-toast-container')!.id;
+        const id = document.querySelector('.brents-toasts-toast-container')!.id;
 
         await Promise.resolve();
         await Promise.resolve();
@@ -3598,5 +3598,82 @@ describe('ToastQuickActions (#22)', () => {
 
     it('falls back to en for an unrecognized locale', () => {
         expect(ToastQuickActions.yes('xx')).toBe('Yes');
+    });
+});
+
+describe('host-page isolation (#164)', () => {
+    const clearInjectedStyles = () => document.querySelectorAll('style[data-brents-toasts-styles]').forEach((el) => el.remove());
+    beforeEach(clearInjectedStyles);
+    afterEach(() => {
+        clearInjectedStyles();
+        cleanup();
+    });
+
+    it('never adopts a page-owned #snackbar element, and never assigns that id itself', () => {
+        const pageSnackbar = document.createElement('div');
+        pageSnackbar.id = 'snackbar';
+        document.body.appendChild(pageSnackbar);
+        const id = new Toasts().showToast('x', { duration: 0 });
+        expect(pageSnackbar.contains(document.getElementById(id))).toBe(false);
+        expect(pageSnackbar.hasAttribute('aria-label')).toBe(false);
+        expect(document.querySelectorAll('#snackbar')).toHaveLength(1);
+    });
+
+    it('a page element using one of the old style-tag ids does not block style injection', () => {
+        const unrelated = document.createElement('div');
+        unrelated.id = 'toasts-styles';
+        document.body.appendChild(unrelated);
+        new Toasts().showToast('x', { duration: 0 });
+        expect(document.querySelector('style[data-brents-toasts-styles="styles"]')).not.toBeNull();
+    });
+
+    it('a stylesheet injected by a different library version does not suppress this version\'s', () => {
+        const other = document.createElement('style');
+        other.dataset.brentsToastsStyles = 'styles';
+        other.dataset.brentsToastsVersion = '0.0.0-other';
+        document.head.appendChild(other);
+        new Toasts().showToast('x', { duration: 0 });
+        expect(document.querySelectorAll('style[data-brents-toasts-styles="styles"]')).toHaveLength(2);
+    });
+
+    it('injects each stylesheet only once across instances', () => {
+        new Toasts().showToast('x', { duration: 0 });
+        new Toasts().showToast('y', { duration: 0 });
+        expect(document.querySelectorAll('style[data-brents-toasts-styles="styles"]')).toHaveLength(1);
+        expect(document.querySelectorAll('style[data-brents-toasts-styles="layout"]')).toHaveLength(1);
+    });
+
+    it('inserts no comment nodes into <head>, <body> or the toast root', () => {
+        new Toasts().showToast('x', { duration: 0 });
+        const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
+        expect(walker.nextNode()).toBeNull();
+    });
+
+    it('same-position instances share one snackbar at every position, not just bottom-center', () => {
+        const a = new Toasts();
+        const b = new Toasts();
+        const idA = a.showToast('a', { duration: 0, position: ToastPosition.TOP_RIGHT });
+        const idB = b.showToast('b', { duration: 0, position: ToastPosition.TOP_RIGHT });
+        expect(document.getElementById(idA)!.parentElement).toBe(document.getElementById(idB)!.parentElement);
+        expect(document.querySelectorAll('.brents-toasts-root')).toHaveLength(1);
+    });
+
+    it('rebuilds its root if the page wiped <body> after the first toast', () => {
+        const t = new Toasts();
+        t.showToast('x', { duration: 0 });
+        document.body.innerHTML = '';
+        const id = t.showToast('y', { duration: 0 });
+        expect(document.getElementById(id)?.isConnected).toBe(true);
+    });
+
+    it('generated ids carry the library prefix', () => {
+        expect(new Toasts().showToast('x', { duration: 0 })).toMatch(/^brents-toasts-toast-\d+-/);
+    });
+
+    it('CSS custom properties are brents-toasts-prefixed', () => {
+        const id = new Toasts().showToast('x', { duration: 0, color: '#123456' });
+        const el = document.getElementById(id)!.querySelector<HTMLElement>('.brents-toasts-toast')!;
+        expect(el.style.getPropertyValue('--brents-toasts-color')).toBe('#123456');
+        expect(el.style.getPropertyValue('--data-background')).toBe('');
     });
 });

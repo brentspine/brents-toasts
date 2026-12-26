@@ -49,7 +49,7 @@ export function recalculatePositions(snackbar: HTMLElement, causingTransition?: 
     const edge = edgeFor(snackbar);
     let offset = TOAST_EDGE_OFFSET;
     Array.from(snackbar.children)
-        .filter(el => !el.classList.contains('bt-hiding'))
+        .filter(el => !el.classList.contains('brents-toasts-hiding'))
         .reverse()
         .forEach((el) => {
             const toastEl = el as HTMLElement;
@@ -79,7 +79,7 @@ export function stackExistingAway(snackbar: HTMLElement, newToast: HTMLElement, 
 // Total distance from the anchor edge occupied by every toast other than
 // `excludeEl` - used to land a `reverseOrder` toast beyond all of them,
 // instead of nearest the edge. Mirrors stackExistingAway's loop (same
-// `.bt-hiding` treatment - a fading-out toast still reserves its space) but
+// `.brents-toasts-hiding` treatment - a fading-out toast still reserves its space) but
 // sums instead of assigning a per-element offset, since none of the other
 // toasts need to move for this case. `gap` is the spacing between stacked
 // toasts (`ToastsConfig.gap`, defaults to `TOAST_GAP`).

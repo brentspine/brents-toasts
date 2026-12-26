@@ -91,10 +91,10 @@
     { "name": "promiseIcons", "type": "boolean | ToastPromiseIcons", "typeRef": "ToastPromiseIcons", "default": "undefined", "description": "Default icons for promise()'s pending/success/error/timeout outcomes, overridable per call. true is shorthand for the built-in set (spinner/success/error/warning icons). Unset/false by default - fully opt-in.", "control": "text" },
     { "name": "colors", "type": "ToastColorPalette", "typeRef": "ToastColorPalette", "default": "{ ...ToastColor }", "description": "The severity -> default color lookup: what an unset color resolves to for a given severity, and what promise() defaults color to for its timeout/success/error outcomes. Accessibility (role/aria-live) is unaffected by this - it comes from severity alone. Merges key-by-key over the current value.", "control": "text" },
     { "name": "autoDetectSeverity", "type": "boolean | { threshold?: number }", "default": "false", "description": "Opt-in: when a toast's color is set but severity isn't, infer severity from how close color is to one of colors' four entries instead of leaving it at the default. Off by default - color and severity stay fully independent unless this is turned on. true uses the built-in threshold; pass { threshold } to tune how close counts as close enough. An explicit severity always wins outright regardless of this setting.", "control": "boolean" },
-    { "name": "injectStyles", "type": "boolean", "default": "true", "description": "Whether the library injects the toast card's bundled look (.bt-toast/etc.) into <head> on first use. Set to false to style toasts yourself from scratch - only has an effect if set before the first toast is shown anywhere on the page.", "control": "boolean" },
-    { "name": "injectLayoutStyles", "type": "boolean", "default": "true", "description": "Whether the library injects its bundled positioning/stacking CSS (.bt-snackbar/.bt-toast-container) into <head> on first use. Independent of injectStyles. Set to false only if you'll supply equivalent positioning CSS yourself (e.g. a strict CSP blocking all runtime <style> injection) - only has an effect if set before the first toast is shown anywhere on the page.", "control": "boolean" },
+    { "name": "injectStyles", "type": "boolean", "default": "true", "description": "Whether the library injects the toast card's bundled look (.brents-toasts-toast/etc.) into <head> on first use. Set to false to style toasts yourself from scratch - only has an effect if set before the first toast is shown anywhere on the page.", "control": "boolean" },
+    { "name": "injectLayoutStyles", "type": "boolean", "default": "true", "description": "Whether the library injects its bundled positioning/stacking CSS (.brents-toasts-snackbar/.brents-toasts-toast-container) into <head> on first use. Independent of injectStyles. Set to false only if you'll supply equivalent positioning CSS yourself (e.g. a strict CSP blocking all runtime <style> injection) - only has an effect if set before the first toast is shown anywhere on the page.", "control": "boolean" },
     { "name": "gap", "type": "number", "default": "8", "description": "Pixel spacing between stacked toasts within the same snackbar, on top of each toast's own rendered height.", "control": "number" },
-    { "name": "zIndex", "type": "number", "default": "10000", "description": "z-index of every snackbar, applied as the --bt-z-index CSS custom property. Raise it if toasts need to render above some other fixed/high-z-index element in your app.", "control": "number" }
+    { "name": "zIndex", "type": "number", "default": "10000", "description": "z-index of every snackbar, applied as the --brents-toasts-z-index CSS custom property. Raise it if toasts need to render above some other fixed/high-z-index element in your app.", "control": "number" }
   ],
   "typeSpecs": {
     "ToastPositionValue": {
@@ -120,7 +120,7 @@
     },
     "ToastLayoutValue": {
       "kind": "enum",
-      "description": "Mutually-exclusive named look. Deliberately just a handful - not every ToastModifierValue has a matching layout name. Each non-default built-in is itself a preset composed from ToastModifierValue entries (see there). Passing an unregistered value falls back to default with a one-time console warning. Custom layouts can be added via registerToastLayout(name, modifiers?) plus your own [data-bt-layout=\"name\"] CSS.",
+      "description": "Mutually-exclusive named look. Deliberately just a handful - not every ToastModifierValue has a matching layout name. Each non-default built-in is itself a preset composed from ToastModifierValue entries (see there). Passing an unregistered value falls back to default with a one-time console warning. Custom layouts can be added via registerToastLayout(name, modifiers?) plus your own [data-brents-toasts-layout=\"name\"] CSS.",
       "values": [
         { "value": "default", "description": "Close button is a thin accent bar on the left, hidden until the toast is hovered. The default." },
         { "value": "prominent", "description": "Close button is always visible, pinned to the right edge of the row; the whole card is filled with the toast's color. Composes: close-pinned-right, filled-background." }
@@ -128,7 +128,7 @@
     },
     "ToastModifierValue": {
       "kind": "enum",
-      "description": "Small, composable design tweak - unlike ToastLayoutValue, any number can be active on one toast at once. These are the atomic building blocks every built-in ToastLayoutValue is composed from, and are also usable directly. Passing an unrecognized value drops it (with a one-time console warning) rather than falling back to anything. Custom ones can be added via registerToastModifier(name) plus your own [data-bt-modifiers~=\"name\"] CSS.",
+      "description": "Small, composable design tweak - unlike ToastLayoutValue, any number can be active on one toast at once. These are the atomic building blocks every built-in ToastLayoutValue is composed from, and are also usable directly. Passing an unrecognized value drops it (with a one-time console warning) rather than falling back to anything. Custom ones can be added via registerToastModifier(name) plus your own [data-brents-toasts-modifiers~=\"name\"] CSS.",
       "values": [
         { "value": "compact", "description": "Smaller min-width, tighter row height/padding, smaller hover-reveal close bar. Mutually exclusive with wide." },
         { "value": "wide", "description": "Bigger min/max-width and roomier padding. Mutually exclusive with compact." },
@@ -187,13 +187,13 @@
     },
     "ToastTheme": {
       "kind": "object",
-      "description": "Extra color knobs beyond color: the toast's overall chrome, not just its accent bar. Each field mirrors a --bt-* CSS custom property, so plain CSS works too.",
+      "description": "Extra color knobs beyond color: the toast's overall chrome, not just its accent bar. Each field mirrors a --brents-toasts-* CSS custom property, so plain CSS works too.",
       "fields": [
-        { "name": "background", "type": "string", "default": "#333", "description": "Toast card background. CSS var --bt-background." },
-        { "name": "text", "type": "string", "default": "#fff", "description": "Toast text color. CSS var --bt-text." },
-        { "name": "detailsBackground", "type": "string", "default": "rgba(0,0,0,0.15)", "description": "Details block background. CSS var --bt-details-background." },
-        { "name": "actionColor", "type": "string", "default": "defaults to text", "description": "Action button/details toggle text color. CSS var --bt-action-color." },
-        { "name": "closeIcon", "type": "string", "default": "auto-computed for contrast", "description": "Close (x) icon color. Auto-picked dark/light against color unless set here. CSS var --bt-close-icon." }
+        { "name": "background", "type": "string", "default": "#333", "description": "Toast card background. CSS var --brents-toasts-background." },
+        { "name": "text", "type": "string", "default": "#fff", "description": "Toast text color. CSS var --brents-toasts-text." },
+        { "name": "detailsBackground", "type": "string", "default": "rgba(0,0,0,0.15)", "description": "Details block background. CSS var --brents-toasts-details-background." },
+        { "name": "actionColor", "type": "string", "default": "defaults to text", "description": "Action button/details toggle text color. CSS var --brents-toasts-action-color." },
+        { "name": "closeIcon", "type": "string", "default": "auto-computed for contrast", "description": "Close (x) icon color. Auto-picked dark/light against color unless set here. CSS var --brents-toasts-close-icon." }
       ]
     },
     "ToastColorPalette": {
@@ -226,7 +226,7 @@
       "fields": [
         { "name": "label", "type": "string", "description": "Rendered as plain text; \\n/<br> still honored as line breaks." },
         { "name": "onClick", "type": "(event, id) => void", "description": "Receives the click event and this toast's id." },
-        { "name": "className", "type": "string", "description": "Extra class name(s) appended alongside the built-in bt-toast-action class." }
+        { "name": "className", "type": "string", "description": "Extra class name(s) appended alongside the built-in brents-toasts-toast-action class." }
       ]
     },
     "ToastButtonStep": {

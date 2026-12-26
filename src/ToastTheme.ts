@@ -4,25 +4,25 @@
  * its accent bar. Settable library-wide via `configure({ theme })`, per-toast
  * via `ToastOptions.theme` (merged over the configured default, key by key),
  * or skipped entirely in favor of plain CSS - every field here mirrors a
- * `--bt-*` custom property on `.bt-toast` (see `toasts.css`), so a stylesheet
- * rule targeting `.bt-toast` or `:root` works with no JS/API involvement at
+ * `--brents-toasts-*` custom property on `.brents-toasts-toast` (see `toasts.css`), so a stylesheet
+ * rule targeting `.brents-toasts-toast` or `:root` works with no JS/API involvement at
  * all. Only fields actually set (here or in CSS) override the built-in
  * defaults; everything else keeps the library's normal look.
  */
 export interface ToastTheme {
-    /** Toast card background. CSS var `--bt-background`. Default `#333`. */
+    /** Toast card background. CSS var `--brents-toasts-background`. Default `#333`. */
     background?: string;
-    /** Toast text color. CSS var `--bt-text`. Default `#fff`. */
+    /** Toast text color. CSS var `--brents-toasts-text`. Default `#fff`. */
     text?: string;
-    /** Details block background. CSS var `--bt-details-background`. Default `rgba(0, 0, 0, 0.15)`. */
+    /** Details block background. CSS var `--brents-toasts-details-background`. Default `rgba(0, 0, 0, 0.15)`. */
     detailsBackground?: string;
-    /** Action button (and details toggle) text color. Defaults to `text`. CSS var `--bt-action-color`. */
+    /** Action button (and details toggle) text color. Defaults to `text`. CSS var `--brents-toasts-action-color`. */
     actionColor?: string;
     /**
      * Close ("×") icon color. Unless set here, it's picked automatically -
      * dark or light - for contrast against the toast's own `color`, so a
      * light accent color (e.g. `#fff`) never renders an invisible white-on-white
-     * close icon. CSS var `--bt-close-icon`.
+     * close icon. CSS var `--brents-toasts-close-icon`.
      */
     closeIcon?: string;
 }
@@ -31,18 +31,18 @@ export interface ToastTheme {
 // value from `autoCloseIconColor()`/an explicit override rather than being
 // left to plain CSS - see the comment on that function.
 const THEME_CSS_VARS: Record<Exclude<keyof ToastTheme, 'closeIcon'>, string> = {
-    background: '--bt-background',
-    text: '--bt-text',
-    detailsBackground: '--bt-details-background',
-    actionColor: '--bt-action-color',
+    background: '--brents-toasts-background',
+    text: '--brents-toasts-text',
+    detailsBackground: '--brents-toasts-details-background',
+    actionColor: '--brents-toasts-action-color',
 };
 
 /**
- * Sets (or clears) `--bt-background`/`--bt-text`/`--bt-details-background`/
- * `--bt-action-color` on `el` from `theme`. A key left unset is actively
+ * Sets (or clears) `--brents-toasts-background`/`--brents-toasts-text`/`--brents-toasts-details-background`/
+ * `--brents-toasts-action-color` on `el` from `theme`. A key left unset is actively
  * cleared, not skipped - so a later `updateToast` that drops a previously-set
  * field falls back to plain CSS (the stylesheet default, or a consumer's own
- * `.bt-toast { --bt-background: ... }` rule) instead of leaving a stale
+ * `.brents-toasts-toast { --brents-toasts-background: ... }` rule) instead of leaving a stale
  * inline value behind. `closeIcon` is handled separately by
  * `autoCloseIconColor()`'s caller, not here.
  */

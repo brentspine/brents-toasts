@@ -77,7 +77,7 @@ toasts.removeAllToasts(); // fades out every currently visible toast
 ```
 
 Each toast still animates out individually via `removeToast` under the hood
-(`removeAllToasts` queries the DOM for every `.bt-snackbar`'s children
+(`removeAllToasts` queries the DOM for every `.brents-toasts-snackbar`'s children
 rather than iterating a fixed list, so it also reaches toasts created by a
 different page-scoped `Toasts` instance sharing the same physical
 snackbar). `showToast(msg, { removeOtherToasts: true })` does the same thing
@@ -218,7 +218,7 @@ toasts.updateToast(id, {
 
 Register a custom one with `registerToastTransition(name, { run(toast, mutate) { ... } })`;
 call `mutate()` whenever the new content should appear, and pass its
-`name` anywhere `transition` is accepted. `run` receives the `.bt-toast`
+`name` anywhere `transition` is accepted. `run` receives the `.brents-toasts-toast`
 card element and a `mutate` callback that applies every visual field the
 update touched in one go, so a multi-field patch (message *and* color
 changing together, say) reads as one clean change instead of pieces

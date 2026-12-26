@@ -8,16 +8,16 @@
   those looks are built from and that can also be reached for directly.
   A layout is a *preset*: it's defined as the set of ToastModifier.ts
   modifiers it composes (see the registry below), so its actual CSS lives
-  exactly once, in each modifier's own `[data-bt-modifiers~="name"]` rules -
+  exactly once, in each modifier's own `[data-brents-toasts-modifiers~="name"]` rules -
   never duplicated per layout. A layout composing just one modifier isn't
   worth a name of its own - reach for that modifier directly instead (e.g.
   there's no `ToastLayout.CLOSE_HIDDEN` - pass `modifiers:
-  [ToastModifier.CLOSE_HIDDEN]`). Toasts.ts stamps `data-bt-layout="<name>"`
-  on `.bt-toast` (for simple external CSS targeting, and so a bare custom
+  [ToastModifier.CLOSE_HIDDEN]`). Toasts.ts stamps `data-brents-toasts-layout="<name>"`
+  on `.brents-toasts-toast` (for simple external CSS targeting, and so a bare custom
   registration - see `registerToastLayout` below - can still write its own
-  from-scratch `[data-bt-layout="name"]` CSS), and separately unions this
+  from-scratch `[data-brents-toasts-layout="name"]` CSS), and separately unions this
   layout's modifiers with any explicitly-passed `ToastOptions.modifiers`
-  into `data-bt-modifiers` - see ToastModifier.ts. Passing an unrecognized
+  into `data-brents-toasts-modifiers` - see ToastModifier.ts. Passing an unrecognized
   layout name still falls back to `default` with a one-time console
   warning, same as an unrecognized `position`/`animation`.
 */
@@ -37,7 +37,7 @@ export type ToastLayoutValue = typeof ToastLayout[keyof typeof ToastLayout] | (s
 // name -> the modifiers it expands to. An empty array means "no modifiers" -
 // `default` (today's hover-revealed left accent bar, entirely from
 // toasts.css's unscoped base rules) for a built-in, or "nothing beyond your
-// own hand-written [data-bt-layout=name] CSS" for a bare
+// own hand-written [data-brents-toasts-layout=name] CSS" for a bare
 // `registerToastLayout(name)` call with no second argument.
 const registry = new Map<string, ToastModifierValue[]>([
     [ToastLayout.DEFAULT, []],
@@ -57,7 +57,7 @@ const registry = new Map<string, ToastModifierValue[]>([
  * ToastModifier.CLOSE_CORNER])` reuses those built-ins' existing CSS
  * verbatim. Omit it (or pass `[]`) for the original behavior: a purely
  * custom look with no modifier composition, defined entirely by your own
- * `[data-bt-layout="name"]` CSS (see `docs/guide/layouts.md`).
+ * `[data-brents-toasts-layout="name"]` CSS (see `docs/guide/layouts.md`).
  */
 export function registerToastLayout(name: string, modifiers: ToastModifierValue[] = []): void {
     registry.set(name, modifiers);
